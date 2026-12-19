@@ -1,0 +1,64 @@
+name: ChromiumLinux CI
+
+on:
+  push:
+    branches: [main, desktop-and-installer]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate desktop and packaging
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck desktop-file-utils dpkg-dev python3-gi gir1.2-gtk-3.0
+
+      - name: Validate shell scripts
+        run: |
+          find scripts desktop installer packaging -type f -name '*.sh' -print0 |
+            while IFS= read -r -d '' file; do
+              bash -n "$file"
+            done
+          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh
+
+      - name: Validate GTK launcher
+        run: |
+          python3 -m py_compile desktop/launcher/chromiumlinux-launcher
+          /usr/bin/python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk, Gio; print('GTK launcher runtime available')"
+
+      - name: Smoke-test GTK launcher
+        run: |
+          /usr/bin/python3 desktop/launcher/chromiumlinux-launcher --check
+          /usr/bin/python3 desktop/launcher/chromiumlinux-launcher --version
+
+      - name: Validate desktop entry
+        run: desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
+
+      - name: Validate Debian package metadata
+        run: |
+          test -s packaging/chromiumlinux-desktop/DEBIAN/control
+          chmod 0755 packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-launcher
+          dpkg-deb --build --root-owner-group packaging/chromiumlinux-desktop "$RUNNER_TEMP/chromiumlinux-desktop.deb"
+          dpkg-deb --info "$RUNNER_TEMP/chromiumlinux-desktop.deb"
+
+      - name: Check required desktop assets
+        run: |
+          test -s plasma/org.chromiumlinux.shelf/metadata.json
+          test -s plasma/org.chromiumlinux.shelf/contents/ui/main.qml
+          test -s theme/ChromiumLinux.colors
+          test -s theme/wallpaper.svg
+          test -s installer/simple-cdd/profiles/chromiumlinux.packages

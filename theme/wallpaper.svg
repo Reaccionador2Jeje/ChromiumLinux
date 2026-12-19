@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101927"/>
+    <stop offset=".55" stop-color="#172b46"/>
+    <stop offset="1" stop-color="#101722"/>
+  </linearGradient>
+  <radialGradient id="glow">
+    <stop offset="0" stop-color="#3979d7" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#3979d7" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<ellipse cx="1390" cy="480" rx="660" ry="580" fill="url(#glow)"/>
+<circle cx="1390" cy="480" r="235" fill="none" stroke="#6aa9ff" stroke-opacity=".18" stroke-width="2"/>
+<circle cx="1390" cy="480" r="185" fill="none" stroke="#6aa9ff" stroke-opacity=".24" stroke-width="2"/>
+<circle cx="1390" cy="480" r="132" fill="#1e4f91" fill-opacity=".32" stroke="#8fc2ff" stroke-opacity=".42" stroke-width="4"/>
+<circle cx="1390" cy="480" r="49" fill="#f4f8ff"/>
+<path d="M1390 348a132 132 0 0 1 114 66h-114a66 66 0 0 0-57 33l-42-73a132 132 0 0 1 99-26" fill="#d8eaff"/>
+<path d="M1276 414a132 132 0 0 0 114 198l-66-114z" fill="#4d91e9"/>
+<text x="150" y="785" fill="#f4f8ff" font-family="Inter, Noto Sans, sans-serif" font-size="74" font-weight="600" letter-spacing="3">ChromiumLinux</text>
+<text x="155" y="842" fill="#a8c6ed" font-family="Inter, Noto Sans, sans-serif" font-size="27" letter-spacing="7">A SIMPLER WAY TO DESKTOP</text>
+<path d="M150 884h310" stroke="#4c91ff" stroke-width="5" stroke-linecap="round"/>
+</svg>
