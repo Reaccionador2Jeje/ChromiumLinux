@@ -25,20 +25,20 @@ jobs:
       - name: Install validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y shellcheck desktop-file-utils dpkg-dev
+          sudo apt-get install -y shellcheck desktop-file-utils dpkg-dev python3-gi gir1.2-gtk-3.0
 
       - name: Validate shell scripts
         run: |
           find scripts desktop installer packaging -type f -name '*.sh' -print0 |
             while IFS= read -r -d '' file; do
-              echo "::group::bash -n $file"
               bash -n "$file"
-              echo "::endgroup::"
             done
           shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh
 
-      - name: Validate Python launcher
-        run: python3 -m py_compile desktop/launcher/chromiumlinux-launcher
+      - name: Validate GTK launcher
+        run: |
+          python3 -m py_compile desktop/launcher/chromiumlinux-launcher
+          /usr/bin/python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk, Gio; print('GTK launcher runtime available')"
 
       - name: Validate desktop entry
         run: desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
