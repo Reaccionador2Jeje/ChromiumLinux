@@ -1,0 +1,56 @@
+name: Build ChromiumLinux Debian netinst ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_artifact:
+        description: Upload the generated ISO as a workflow artifact
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chromiumlinux-netinst
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debian 13 amd64 netinst
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    steps:
+      - name: Install Git and CA certificates
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build netinst ISO
+        run: |
+          chmod +x installer/build-iso.sh
+          ./installer/build-iso.sh
+
+      - name: List generated images
+        run: |
+          set -eu
+          find dist -maxdepth 1 -type f -printf '%f %k KB\n'
+          test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -type f -name '*.sha256' -print -quit)"
+          while IFS= read -r checksum; do
+            (cd dist && sha256sum --check "$(basename "$checksum")")
+          done < <(find dist -maxdepth 1 -type f -name '*.sha256' -print)
+
+      - name: Upload ISO and checksums
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromiumlinux-debian13-amd64-netinst
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
