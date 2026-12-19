@@ -13,14 +13,39 @@ fi
 [[ "$(dpkg --print-architecture)" == amd64 ]] || { echo "The first builder target is amd64." >&2; exit 1; }
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev librsvg2-bin imagemagick
+cat > /etc/apt/sources.list.d/chromiumlinux-src.sources <<'SRC'
+Types: deb-src
+URIs: https://deb.debian.org/debian
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev debhelper devscripts fakeroot librsvg2-bin imagemagick
+DEBIAN_FRONTEND=noninteractive apt-get build-dep -y rootskel-gtk
 build_tool=/usr/share/simple-cdd/tools/build/debian-cd
 grep -Fq 'CHECK_MIRROR="$TDIR/$CODENAME/CD1/pool"' "$build_tool"
 sed -i 's|CHECK_MIRROR="$TDIR/$CODENAME/CD1/pool"|CHECK_MIRROR="$MIRROR"|' "$build_tool"
 grep -Fq 'CHECK_MIRROR="$MIRROR"' "$build_tool"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/profiles" "$WORK/pkgroot/DEBIAN" "$WORK/pkgroot/usr/share/chromiumlinux" "$OUT"
+mkdir -p "$WORK/profiles" "$WORK/local-packages" "$WORK/pkgroot/DEBIAN" "$WORK/pkgroot/usr/share/chromiumlinux" "$OUT"
+(
+  cd "$WORK"
+  apt-get source rootskel-gtk
+  source_dir="$(find "$WORK" -maxdepth 1 -type d -name 'rootskel-gtk-*' -print -quit)"
+  test -n "$source_dir"
+  graphics="$source_dir/src/usr/share/graphics"
+  dark_theme="$source_dir/src/usr/share/themes/dark/gtk-2.0/gtkrc"
+  test -d "$graphics" && test -f "$dark_theme"
+  install -m0644 "$ROOT/installer/branding/chromiumlinux-installer-banner.svg" "$graphics/logo_debian_ceratopsian.svg"
+  install -m0644 "$ROOT/installer/branding/chromiumlinux-installer-banner.svg" "$graphics/logo_debian_ceratopsian_dark.svg"
+  install -m0644 "$ROOT/installer/branding/chromiumlinux-installer-dark.gtkrc" "$dark_theme"
+  cd "$source_dir"
+  dpkg-buildpackage -b -uc -us
+  find "$WORK" -maxdepth 1 -type f -name 'rootskel-gtk_*.udeb' -exec cp -v {} "$WORK/local-packages/" \\;
+)
+test -n "$(find "$WORK/local-packages" -maxdepth 1 -name 'rootskel-gtk_*.udeb' -print -quit)"
 rsvg-convert --width 640 --height 480 --output "$WORK/chromiumlinux-splash.png" "$ROOT/installer/branding/chromiumlinux-splash.svg"
 convert "$WORK/chromiumlinux-splash.png" -colors 16 -depth 4 "PNG8:$WORK/chromiumlinux-splash-indexed.png"
 mv "$WORK/chromiumlinux-splash-indexed.png" "$WORK/chromiumlinux-splash.png"
@@ -51,7 +76,7 @@ CONF
 
 cd "$WORK"
 if ! build-simple-cdd --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
-  --local-packages "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb" \
+  --local-packages "$WORK/local-packages" \
   --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg; then
   build_log="$WORK/tmp/log/build-debian-cd"
   if [[ -f "$build_log" ]]; then
