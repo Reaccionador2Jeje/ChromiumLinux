@@ -43,9 +43,15 @@ mkdir -p "$WORK/profiles" "$WORK/local-packages" "$WORK/pkgroot/DEBIAN" "$WORK/p
   install -m0644 "$ROOT/installer/branding/chromiumlinux-installer-dark.gtkrc" "$dark_theme"
   cd "$source_dir"
   dpkg-buildpackage -b -uc -us
-  find "$WORK" -maxdepth 1 -type f -name 'rootskel-gtk_*.udeb' -exec cp -v {} "$WORK/local-packages/" \\;
+  find "$WORK" -maxdepth 1 -type f -name 'rootskel-gtk_*.udeb' -exec cp -v {} "$WORK/local-packages/" \;
 )
-test -n "$(find "$WORK/local-packages" -maxdepth 1 -name 'rootskel-gtk_*.udeb' -print -quit)"
+udeb_file="$(find "$WORK/local-packages" -maxdepth 1 -name 'rootskel-gtk_*.udeb' -print -quit)"
+test -n "$udeb_file"
+mkdir -p "$WORK/udeb-check"
+dpkg-deb -x "$udeb_file" "$WORK/udeb-check"
+test -s "$WORK/udeb-check/usr/share/graphics/logo_debian_ceratopsian.svg"
+test -s "$WORK/udeb-check/usr/share/graphics/logo_debian_ceratopsian_dark.svg"
+test -s "$WORK/udeb-check/usr/share/themes/dark/gtk-2.0/gtkrc"
 rsvg-convert --width 640 --height 480 --output "$WORK/chromiumlinux-splash.png" "$ROOT/installer/branding/chromiumlinux-splash.svg"
 convert "$WORK/chromiumlinux-splash.png" -colors 16 -depth 4 "PNG8:$WORK/chromiumlinux-splash-indexed.png"
 mv "$WORK/chromiumlinux-splash-indexed.png" "$WORK/chromiumlinux-splash.png"
