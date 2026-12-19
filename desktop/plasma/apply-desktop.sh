@@ -19,6 +19,7 @@ rm -rf "$HOME/.local/share/plasma/plasmoids/org.chromiumlinux.shelf"
 cp -a "$PLASMOID" "$HOME/.local/share/plasma/plasmoids/"
 install -m 0644 "$THEME/wallpaper.svg" "$HOME/.local/share/wallpapers/ChromiumLinux/wallpaper.svg"
 plasma-apply-colorscheme ChromiumLinux
+kwriteconfig6 --file kdeglobals --group Icons --key Theme ChromiumLinux
 kbuildsycoca6 --noincremental
 xdg-settings set default-web-browser chromium.desktop || true
 WALLPAPER_URI="file://$HOME/.local/share/wallpapers/ChromiumLinux/wallpaper.svg"
@@ -53,6 +54,7 @@ shelfPanel.addWidget('org.kde.plasma.panelspacer');
 shelfPanel.addWidget('org.kde.plasma.systemtray');
 shelfPanel.addWidget('org.kde.plasma.digitalclock');
 "
-echo "ChromiumLinux Desktop V2 applied: one rebuilt ChromeOS-inspired panel."
+echo "ChromiumLinux icon theme enabled: ChromiumLinux."
+echo "ChromiumLinux Desktop V3 applied: one rebuilt ChromeOS-inspired panel."
 echo "The previous Plasma panels were removed to prevent duplicate bars."
 echo "Log out and back in if Plasma does not refresh the panel."
