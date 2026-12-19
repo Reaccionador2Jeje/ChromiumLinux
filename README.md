@@ -1,63 +1,62 @@
 # ChromiumLinux
 
-**A ChromeOS-inspired Linux desktop built on Debian 13 and KDE Plasma.**
+**A ChromeOS-inspired Debian desktop and network installer.**
 
-ChromiumLinux aims to provide a simple, fast, keyboard-friendly desktop experience inspired by ChromeOS while remaining a real Debian system. It is not ChromeOS, ChromiumOS, or an official Google product.
+ChromiumLinux combines Debian 13 (Trixie), KDE Plasma, Chromium, and a custom
+ChromeOS-inspired desktop workflow. It is an independent community project,
+not ChromeOS, ChromiumOS, or an official Google product.
 
-## Project goals
+## Current components
 
-- Debian 13 (Trixie) as the base.
-- KDE Plasma as the desktop environment.
-- Chromium as the primary browser.
-- A clean, ChromeOS-inspired desktop workflow.
-- Sensible defaults and optional visual customization.
-- Compatibility testing on older x86_64 laptops, starting with the Lenovo ThinkPad E430.
+- KDE Plasma desktop base.
+- Chromium as the default browser.
+- ChromiumLinux bottom shelf applet with app shortcuts.
+- Searchable application launcher.
+- Dark blue ChromiumLinux color scheme and icon theme.
+- Debian Installer profile built with Simple-CDD.
+- Network-oriented ISO builder: packages are downloaded during installation.
 
-## Current development status
-
-The repository is in its early setup stage. The first milestone provides safe system checks and a package installer for an existing Debian 13 + KDE Plasma installation. It does not create an ISO or replace the host operating system.
-
-## Quick start
-
-On a fresh Debian 13 installation with KDE Plasma:
+## Install the desktop on Debian 13
 
 ```bash
 git clone https://github.com/Reaccionador2Jeje/ChromiumLinux.git
 cd ChromiumLinux
-bash scripts/check-system.sh
-sudo bash scripts/install-packages.sh
+sudo bash scripts/install-desktop.sh
+bash scripts/apply-desktop.sh
 ```
 
-Review the installer before running it. It uses APT to install Chromium and desktop utilities; it does not repartition disks, format drives, change bootloaders, or remove existing packages.
+Run the second command as your regular desktop user, **not with sudo**. Then
+log out and back in if Plasma does not refresh the panel.
 
-## Repository layout
+## Build the network installer ISO
 
-```text
-ChromiumLinux/
-├── docs/
-│   └── DEVELOPMENT.md
-├── scripts/
-│   ├── check-system.sh
-│   └── install-packages.sh
-├── LICENSE
-└── README.md
+Use a Debian 13 Trixie amd64 build machine with a stable Internet connection.
+The builder installs Debian's Simple-CDD tooling and creates an ISO in
+`dist/`:
+
+```bash
+git clone https://github.com/Reaccionador2Jeje/ChromiumLinux.git
+cd ChromiumLinux
+sudo bash installer/build-iso.sh
 ```
 
-## Hardware target: ThinkPad E430
+The ISO is a Debian Installer network image, not a preinstalled live system.
+It is expected to be hundreds of megabytes rather than a few megabytes:
+the installer downloads KDE, Chromium, and dependencies from Debian mirrors.
+Partitioning remains interactive; review the disk selection and confirmation
+screens carefully before installing.
 
-Initial test machine:
+## Hardware target
 
-- Intel Core i5-2520M (x86_64)
-- Intel HD Graphics 3000
-- 4 GB RAM
-- Broadcom BCM4313 Wi-Fi
-- Realtek RTL8111/8168 Ethernet
+Initial validation target: Lenovo ThinkPad E430, Intel Core i5-2520M,
+Intel HD Graphics 3000, 4 GB RAM, Broadcom BCM4313 Wi-Fi, and Realtek Ethernet.
+Hardware support is not considered confirmed until tested on the actual device.
 
-Hardware support is not guaranteed. Wi-Fi, graphics acceleration, suspend/resume, audio, and power management must be tested on real devices.
+## Safety
 
-## Safety and scope
-
-ChromiumLinux is currently a desktop customization project, not an installable distribution image. Keep a working backup and do not run experimental disk or bootloader commands on your daily installation.
+Desktop scripts do not repartition disks, format storage, or change bootloader
+settings. The ISO builder only creates build artifacts under `dist/`; the
+installer itself asks the user to make disk-partitioning choices.
 
 ## License
 
