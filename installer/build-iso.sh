@@ -2,7 +2,6 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/dist"
-PROFILE="$ROOT/installer/simple-cdd/profiles"
 ARCH="${ARCH:-amd64}"
 
 if [[ "$EUID" -ne 0 ]]; then
@@ -11,23 +10,36 @@ if [[ "$EUID" -ne 0 ]]; then
 fi
 . /etc/os-release
 [[ "$ID" == debian ]] || { echo "Build host must be Debian." >&2; exit 1; }
+[[ "$VERSION_CODENAME" == trixie ]] || { echo "Use Debian 13 Trixie as the build host." >&2; exit 1; }
+
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y simple-cdd debian-cd xorriso isolinux syslinux-utils
-mkdir -p "$OUT"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-cp -a "$PROFILE" "$WORK/profiles"
-# Build a network installer from Debian repositories. No full root filesystem
-# is copied into the image; package payloads are fetched by the installer.
+mkdir -p "$WORK/profiles" "$OUT"
+cp "$ROOT"/installer/simple-cdd/profiles/chromiumlinux.* "$WORK/profiles/"
+cat > "$WORK/simple-cdd.conf" <<CONF
+profiles="chromiumlinux"
+auto_profiles="chromiumlinux"
+server="https://deb.debian.org/debian"
+debian_mirror="https://deb.debian.org/debian"
+mirror_components="main contrib non-free-firmware"
+CONF
+
 cd "$WORK"
-build-simple-cdd --profiles chromiumlinux --dist trixie --arch "$ARCH" \
-  --locale es_CL.UTF-8 --keyring /usr/share/keyrings/debian-archive-keyring.gpg
-find "$WORK" -maxdepth 3 -type f \( -name '*.iso' -o -name '*.img' \) -exec cp -v {} "$OUT/" \;
+build-simple-cdd --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
+  --auto-profiles chromiumlinux --locale es_CL.UTF-8 --keyboard latam --keyring \
+  /usr/share/keyrings/debian-archive-keyring.gpg
+
 shopt -s nullglob
-images=("$OUT"/*.iso)
+images=("$WORK"/images/*.iso)
 if (("${#images[@]}" == 0)); then
-  echo "No ISO was produced. Check simple-cdd output above and profile configuration." >&2
+  echo "Simple-CDD did not produce an ISO. Inspect the build log above." >&2
   exit 1
 fi
-du -h "${images[@]}"
-echo "Build complete. Images are in $OUT"
+for image in "${images[@]}"; do
+  cp -v "$image" "$OUT/"
+  sha256sum "$OUT/$(basename "$image")" > "$OUT/$(basename "$image").sha256"
+done
+du -h "$OUT"/*.iso
+echo "Network installer image(s) are in $OUT"
