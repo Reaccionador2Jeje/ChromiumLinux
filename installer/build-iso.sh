@@ -73,6 +73,8 @@ cp -a "$ROOT/desktop" "$ROOT/theme" "$ROOT/plasma" "$WORK/pkgroot/usr/share/chro
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" "$WORK/pkgroot/usr/bin/chromiumlinux-launcher"
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" "$WORK/pkgroot/usr/share/applications/chromiumlinux-launcher.desktop"
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" "$WORK/pkgroot/usr/share/applications/chromium-desktop.desktop"
+install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-updater" "$WORK/pkgroot/usr/bin/chromiumlinux-updater"
+install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-updater.desktop" "$WORK/pkgroot/usr/share/applications/chromiumlinux-updater.desktop"
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop" "$WORK/pkgroot/etc/xdg/autostart/chromiumlinux-desktop.desktop"
 install -Dm0755 "$ROOT/packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-apply-desktop" "$WORK/pkgroot/usr/bin/chromiumlinux-apply-desktop"
 chmod 0755 "$WORK/pkgroot/usr/share/chromiumlinux/desktop/plasma/apply-desktop.sh"
