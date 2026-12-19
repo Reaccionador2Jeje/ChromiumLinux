@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+exec bash /usr/share/chromiumlinux/desktop/plasma/apply-desktop.sh
