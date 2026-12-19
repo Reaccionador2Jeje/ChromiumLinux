@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.plasma.plasmoid
-import org.kde.plasma5support as Plasma5Support
+import org.kde.plasma.plasma5support as Plasma5Support
 
 PlasmoidItem {
     id: root

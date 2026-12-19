@@ -17,5 +17,5 @@ fonts-noto-color-emoji
 papirus-icon-theme
 breeze-gtk-theme
 qdbus-qt6
-plasma5support
+qml6-module-org-kde-plasma-plasma5support
 chromiumlinux-desktop
