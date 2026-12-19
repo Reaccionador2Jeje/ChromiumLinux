@@ -1,4 +1,4 @@
-d-i debian-installer/locale string es_CL.UTF-8
+d-i debian-installer/locale string es_CL.UTF-8\nd-i debian-installer/theme string dark
 d-i keyboard-configuration/xkb-keymap select latam
 d-i netcfg/choose_interface select auto
 d-i netcfg/get_hostname string chromiumlinux
