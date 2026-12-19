@@ -68,7 +68,7 @@ shelfPanel.addWidget('org.kde.plasma.panelspacer');
 var taskManager = shelfPanel.addWidget('org.kde.plasma.icontasks');
 taskManager.currentConfigGroup = ['General'];
 taskManager.writeConfig('launchers',
-  'applications:chromiumlinux-launcher.desktop,applications:chromium.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop');
+  'applications:chromiumlinux-launcher.desktop,applications:chromium-desktop.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop');
 taskManager.writeConfig('iconSize', 48);
 taskManager.writeConfig('showOnlyCurrentScreen', false);
 taskManager.writeConfig('separateLaunchers', true);
