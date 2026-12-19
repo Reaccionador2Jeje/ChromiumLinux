@@ -16,11 +16,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   plasma-workspace plasma-desktop plasma-nm systemsettings dolphin konsole ark \
   chromium plasma-discover kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
   papirus-icon-theme breeze-gtk-theme breeze-cursor-theme qdbus-qt6 xdg-utils \
-  python3-gi gir1.2-gtk-3.0 desktop-file-utils pkexec polkit-kde-agent-1
+  python3 python3-gi gir1.2-gtk-3.0 desktop-file-utils curl ca-certificates tar pkexec polkit-kde-agent-1
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" /usr/share/applications/chromium-desktop.desktop
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-updater" /usr/bin/chromiumlinux-updater
+install -Dm0755 "$ROOT/packaging/chromiumlinux-desktop/usr/lib/chromiumlinux/chromiumlinux-updater-backend" /usr/lib/chromiumlinux/chromiumlinux-updater-backend
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-updater.desktop" /usr/share/applications/chromiumlinux-updater.desktop
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/theme.conf" /usr/share/sddm/themes/chromiumlinux/theme.conf
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/Main.qml" /usr/share/sddm/themes/chromiumlinux/Main.qml
