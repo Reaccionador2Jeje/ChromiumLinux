@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="75" viewBox="0 0 800 75">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101927"/>
+      <stop offset="1" stop-color="#1c3555"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9d2ff"/>
+      <stop offset="1" stop-color="#3979d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="75" rx="7" fill="url(#background)"/>
+  <circle cx="39" cy="37.5" r="25" fill="#244d7e" stroke="#79b5ff" stroke-width="1.5"/>
+  <path d="M39 13a24.5 24.5 0 0 1 21.2 12.2H39a12.2 12.2 0 0 0-10.6 6.1L20.8 20A24.5 24.5 0 0 1 39 13Z" fill="#eaf4ff"/>
+  <path d="M17.8 25.2A24.5 24.5 0 0 0 39 62V37.5Z" fill="url(#mark)"/>
+  <path d="M39 37.5h21.2A24.5 24.5 0 0 1 39 62Z" fill="#75adf2"/>
+  <text x="78" y="47" fill="#f4f8ff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="27" font-weight="600" letter-spacing=".4">ChromiumLinux</text>
+  <text x="770" y="44" fill="#a9c6e9" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="11" text-anchor="end" letter-spacing="2">INSTALLER</text>
+  <rect x="78" y="57" width="110" height="2" rx="1" fill="#4c91ff"/>
+</svg>
