@@ -40,6 +40,11 @@ jobs:
           python3 -m py_compile desktop/launcher/chromiumlinux-launcher
           /usr/bin/python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk, Gio; print('GTK launcher runtime available')"
 
+      - name: Smoke-test GTK launcher
+        run: |
+          /usr/bin/python3 desktop/launcher/chromiumlinux-launcher --check
+          /usr/bin/python3 desktop/launcher/chromiumlinux-launcher --version
+
       - name: Validate desktop entry
         run: desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
 
