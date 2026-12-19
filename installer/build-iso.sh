@@ -74,6 +74,7 @@ install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" "$WORK/pkgroot/u
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" "$WORK/pkgroot/usr/share/applications/chromiumlinux-launcher.desktop"
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" "$WORK/pkgroot/usr/share/applications/chromium-desktop.desktop"
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-updater" "$WORK/pkgroot/usr/bin/chromiumlinux-updater"
+install -Dm0755 "$ROOT/packaging/chromiumlinux-desktop/usr/lib/chromiumlinux/chromiumlinux-updater-backend" "$WORK/pkgroot/usr/lib/chromiumlinux/chromiumlinux-updater-backend"
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-updater.desktop" "$WORK/pkgroot/usr/share/applications/chromiumlinux-updater.desktop"
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/theme.conf" "$WORK/pkgroot/usr/share/sddm/themes/chromiumlinux/theme.conf"
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/Main.qml" "$WORK/pkgroot/usr/share/sddm/themes/chromiumlinux/Main.qml"
