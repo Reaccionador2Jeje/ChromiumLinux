@@ -42,13 +42,17 @@ DISABLE_UEFI_32="1"
 CONF
 
 cd "$WORK"
-if ! build-simple-cdd --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
+if ! build-simple-cdd --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
   --local-packages "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb" \
   --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg; then
   build_log="$WORK/tmp/log/build-debian-cd"
   if [[ -f "$build_log" ]]; then
     echo "Last 80 lines of the Debian-CD build log:" >&2
     tail -n 80 "$build_log" >&2
+  fi
+  if [[ -f "$WORK/simple-cdd.log" ]]; then
+    echo "Last 80 lines of the Simple-CDD log:" >&2
+    tail -n 80 "$WORK/simple-cdd.log" >&2
   fi
   exit 1
 fi
