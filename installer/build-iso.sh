@@ -13,7 +13,7 @@ fi
 [[ "$(dpkg --print-architecture)" == amd64 ]] || { echo "The first builder target is amd64." >&2; exit 1; }
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev cpio librsvg2-bin
+DEBIAN_FRONTEND=noninteractive apt-get install -y simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev cpio
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/profiles" "$WORK/pkgroot/DEBIAN" "$WORK/pkgroot/usr/share/chromiumlinux" "$OUT"
