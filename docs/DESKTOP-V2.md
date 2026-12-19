@@ -1,20 +1,32 @@
-# ChromiumLinux Desktop V2
+# ChromiumLinux Desktop V2 — Native Launcher
 
-Desktop V2 keeps KDE Plasma 6 as the shell foundation and adds a more complete ChromeOS-inspired workflow without replacing the window manager.
+The ChromiumLinux launcher is now a standalone GTK 3 desktop application, not a KDialog menu or a mockup.
 
-## Changes
-- The bottom Shelf is a compact row of icon-only launchers with tooltips and accessibility names.
-- The panel setup adds KDE Kickoff, the ChromiumLinux Shelf, Task Manager, System Tray, and Digital Clock. Existing widgets are detected to avoid duplicates.
-- KDE System Tray provides real NetworkManager, audio, Bluetooth (when supported), battery, and notification controls. ChromiumLinux does not draw fake hardware toggles.
-- The wallpaper is copied into the user's local wallpaper directory so it no longer depends on the source checkout.
-- The launcher filters hidden applications, checks TryExec, respects desktop visibility hints, searches names and categories, and starts parsed commands without a shell.
+## Features
+- Dark blue ChromiumLinux visual style with a responsive application grid.
+- Live search across application name, description, executable and desktop categories.
+- Category sidebar for Internet, Office, Development, Graphics, Multimedia, Games, System and Utilities.
+- Application icons and names are read from installed desktop application metadata.
+- Hidden and desktop-inappropriate entries are filtered through Gio DesktopAppInfo.
+- Launching uses Gio DesktopAppInfo.launch(), preserving the application's declared command, environment and launch handling instead of executing a string through a shell.
+- Enter opens the first search result, Ctrl+L focuses search, and Escape closes the launcher.
+- Installed as /usr/bin/chromiumlinux-launcher with a desktop menu entry.
 
-## Apply
-On Debian 13 with KDE Plasma 6:
+## Runtime
+Debian 13 packages:
+```bash
+sudo apt install python3-gi gir1.2-gtk-3.0
+```
+
+Install the complete desktop from the repository:
+```bash
 sudo bash scripts/install-desktop.sh
-bash scripts/apply-desktop.sh
+```
 
-Run the second command as the logged-in desktop user, not with sudo. Log out and back in if Plasma does not reload the applet.
+Open **ChromiumLinux Launcher** from the application menu or run:
+```bash
+chromiumlinux-launcher
+```
 
-## Limitations
-The application menu is KDE Kickoff, not a replacement shell. Quick settings are KDE System Tray modules, which control actual services through native Plasma integrations. Exact controls depend on hardware and installed Plasma modules. The searchable KDialog launcher remains available as a fallback.
+## GitHub Actions
+CI compiles the Python source, imports GTK/Gio using Debian's system Python, validates the desktop entry and builds the Debian package staging tree. The package build marks the launcher executable before assembling the .deb.
