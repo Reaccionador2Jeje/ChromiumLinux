@@ -2,11 +2,12 @@
   "KPlugin": {
     "Id": "org.chromiumlinux.shelf",
     "Name": "ChromiumLinux Shelf",
-    "Description": "Compact ChromeOS-inspired application shelf",
+    "Description": "ChromeOS-inspired application shelf and quick launcher",
     "Icon": "chromiumlinux",
     "Version": "0.1.0",
     "Category": "Windows and Tasks",
     "License": "GPL-2.0-or-later"
   },
+  "X-Plasma-API-Minimum-Version": "6.0",
   "KPackageStructure": "Plasma/Applet"
 }
