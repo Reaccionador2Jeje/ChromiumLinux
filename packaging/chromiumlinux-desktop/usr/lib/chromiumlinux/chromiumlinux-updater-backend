@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+REPOSITORY="Reaccionador2Jeje/ChromiumLinux"
+BRANCH="desktop-and-installer"
+STATE_DIR="/var/lib/chromiumlinux/updater"
+WORK_DIR="$(mktemp -d -t chromiumlinux-update.XXXXXX)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+export DEBIAN_FRONTEND=noninteractive
+die() { printf 'ChromiumLinux updater: %s\n' "$*" >&2; exit 1; }
+for bin in curl tar dpkg-deb apt-get sha256sum python3; do
+  command -v "$bin" >/dev/null 2>&1 || die "falta el comando requerido: $bin"
+done
+[[ "$EUID" -eq 0 ]] || die "este componente debe ejecutarse como root"
+printf '%s\n' "Consultando la rama $BRANCH en GitHub..."
+curl --fail --silent --show-error --location --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 90 -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' "https://api.github.com/repos/$REPOSITORY/commits/$BRANCH" -o "$WORK_DIR/commit.json"
+COMMIT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sha"])' "$WORK_DIR/commit.json")"
+[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "GitHub devolvió un identificador de commit inválido"
+curl --fail --silent --show-error --location --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 600 "https://codeload.github.com/$REPOSITORY/tar.gz/$COMMIT" -o "$WORK_DIR/source.tar.gz"
+mkdir -p "$WORK_DIR/source"
+tar -xzf "$WORK_DIR/source.tar.gz" -C "$WORK_DIR/source" --strip-components=1
+PACKAGE_DIR="$WORK_DIR/source/packaging/chromiumlinux-desktop"
+[[ -s "$PACKAGE_DIR/DEBIAN/control" ]] || die "el repositorio no contiene el paquete del escritorio"
+PACKAGE_VERSION="$(sed -n 's/^Version: *//p' "$PACKAGE_DIR/DEBIAN/control" | head -n1)"
+[[ -n "$PACKAGE_VERSION" ]] || die "el paquete no declara una versión"
+DEB="$WORK_DIR/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb"
+chmod 0755 "$PACKAGE_DIR/usr/bin/chromiumlinux-launcher" "$PACKAGE_DIR/usr/bin/chromiumlinux-updater" 2>/dev/null || true
+dpkg-deb --build --root-owner-group "$PACKAGE_DIR" "$DEB"
+printf '%s\n' "Actualizando índices de Debian..."
+apt-get update
+printf 'Instalando escritorio ChromiumLinux desde GitHub (%s)...\n' "$COMMIT"
+apt-get install -y "$DEB"
+printf '%s\n' "Aplicando actualizaciones del sistema Debian..."
+apt-get full-upgrade -y
+apt-get autoremove -y
+install -d -m0755 "$STATE_DIR"
+printf '%s\n' "$COMMIT" > "$STATE_DIR/github-commit"
+printf '%s\n' "$PACKAGE_VERSION" > "$STATE_DIR/desktop-version"
+printf 'GitHub commit: %s\nDesktop package: %s\n' "$COMMIT" "$PACKAGE_VERSION"
