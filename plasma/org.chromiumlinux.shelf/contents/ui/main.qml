@@ -2,10 +2,20 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.plasma.plasmoid
+import org.kde.plasma5support as Plasma5Support
 
 PlasmoidItem {
     id: root
     preferredRepresentation: fullRepresentation
+
+    Plasma5Support.DataSource {
+        id: runner
+        engine: "executable"
+        connectedSources: []
+        function launch(command) { connectSource(command) }
+        onNewData: disconnectSource(sourceName)
+    }
+
     compactRepresentation: Item {
         implicitWidth: 54
         implicitHeight: 42
@@ -16,7 +26,9 @@ PlasmoidItem {
             border.color: "#4c91ff"
             Text { anchors.centerIn: parent; text: "C"; color: "white"; font.pixelSize: 23; font.bold: true }
         }
+        MouseArea { anchors.fill: parent; onClicked: runner.launch("chromiumlinux-launcher") }
     }
+
     fullRepresentation: Item {
         implicitWidth: 390
         implicitHeight: 58
@@ -43,12 +55,7 @@ PlasmoidItem {
                     text: modelData.label
                     icon.name: modelData.icon
                     display: AbstractButton.TextUnderIcon
-                    onClicked: {
-                        if (modelData.command === "chromiumlinux-launcher")
-                            Qt.openUrlExternally("applications:");
-                        else
-                            plasmoid.nativeInterface // keep the applet independent of shell internals
-                    }
+                    onClicked: runner.launch(modelData.command)
                 }
             }
         }
