@@ -1,0 +1,11 @@
+[Settings]
+FallbackTheme=default
+
+[BlurBehindEffect]
+enabled=true
+
+[ContrastEffect]
+enabled=true
+contrast=0.25
+intensity=1.55
+saturation=1.25
