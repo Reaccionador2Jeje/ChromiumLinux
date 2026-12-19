@@ -22,6 +22,12 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 SRC
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev debhelper devscripts fakeroot librsvg2-bin imagemagick
+
+# Replace Debian's stock UEFI GRUB theme with the ChromiumLinux theme.
+GRUB_THEME_TEMPLATE="/usr/share/debian-cd/data/trixie/grub-theme.in"
+test -f "$GRUB_THEME_TEMPLATE" || { echo "Missing Debian-CD Trixie GRUB theme template: $GRUB_THEME_TEMPLATE" >&2; exit 1; }
+install -m0644 "$ROOT/installer/branding/chromiumlinux-grub-theme.in" "$GRUB_THEME_TEMPLATE"
+grep -Fq 'CHROMIUMLINUX' "$GRUB_THEME_TEMPLATE"
 DEBIAN_FRONTEND=noninteractive apt-get build-dep -y rootskel-gtk
 build_tool=/usr/share/simple-cdd/tools/build/debian-cd
 grep -Fq 'CHECK_MIRROR="$TDIR/$CODENAME/CD1/pool"' "$build_tool"
