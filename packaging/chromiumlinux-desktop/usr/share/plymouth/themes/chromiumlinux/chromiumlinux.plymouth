@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=ChromiumLinux
+Description=ChromiumLinux branded boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/chromiumlinux
+ScriptFile=/usr/share/plymouth/themes/chromiumlinux/chromiumlinux.script
