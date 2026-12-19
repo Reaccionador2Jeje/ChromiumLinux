@@ -1,0 +1,53 @@
+#!/bin/sh
+set -eu
+
+# Keep Calamares' Debian-provided module binaries, but replace its configuration
+# and branding with the ChromiumLinux network-install workflow.
+install -d -m 0755 /etc/calamares/branding/chromiumlinux
+install -m 0644 /usr/share/chromiumlinux-netinst/calamares/branding.desc \
+    /etc/calamares/branding/chromiumlinux/branding.desc
+install -m 0644 /usr/share/chromiumlinux-netinst/calamares/chromiumlinux-netinst.svg \
+    /etc/calamares/branding/chromiumlinux/chromiumlinux-netinst.svg
+install -m 0644 /usr/share/chromiumlinux-netinst/calamares/settings.conf \
+    /etc/calamares/settings.conf
+install -m 0644 /usr/share/chromiumlinux-netinst/calamares/netbootstrap.conf \
+    /etc/calamares/modules/netbootstrap.conf
+install -m 0755 /usr/share/chromiumlinux-netinst/netbootstrap \
+    /usr/local/sbin/chromiumlinux-netbootstrap
+
+rm -rf /etc/calamares/branding/debian
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /usr/share/applications/calamares-install-debian.desktop
+rm -f /usr/bin/calamares-install-debian /usr/share/pixmaps/install-debian.png
+
+# Openbox is intentionally used here: the Netinst image is a small installer,
+# not the full KDE desktop Live edition.
+install -d -m 0755 /etc/skel/Desktop /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/20-chromiumlinux-netinst.conf <<'CONF'
+[Seat:*]
+autologin-user=chromiumlinux
+autologin-user-timeout=0
+user-session=openbox
+CONF
+
+cat > /etc/skel/Desktop/Install-ChromiumLinux.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Install ChromiumLinux
+Comment=Install ChromiumLinux from the network
+Exec=pkexec calamares
+Icon=calamares
+Terminal=false
+Categories=System;
+StartupNotify=true
+DESKTOP
+chmod 0755 /etc/skel/Desktop/Install-ChromiumLinux.desktop
+
+install -d -m 0755 /etc/skel/.config/openbox
+cat > /etc/skel/.config/openbox/autostart <<'AUTOSTART'
+nm-applet &
+tint2 &
+AUTOSTART
+
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ChromiumLinux 13 Netinst"/' /etc/os-release
+printf '%s\n' 'ChromiumLinux 13 Network Installer' > /etc/issue
