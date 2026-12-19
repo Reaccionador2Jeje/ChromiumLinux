@@ -13,10 +13,14 @@ fi
 [[ "$(dpkg --print-architecture)" == amd64 ]] || { echo "The first builder target is amd64." >&2; exit 1; }
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev
+DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev librsvg2-bin imagemagick
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/profiles" "$WORK/pkgroot/DEBIAN" "$WORK/pkgroot/usr/share/chromiumlinux" "$OUT"
+rsvg-convert --width 640 --height 480 --output "$WORK/chromiumlinux-splash.png" "$ROOT/installer/branding/chromiumlinux-splash.svg"
+convert "$WORK/chromiumlinux-splash.png" -colors 16 -depth 4 "PNG8:$WORK/chromiumlinux-splash-indexed.png"
+mv "$WORK/chromiumlinux-splash-indexed.png" "$WORK/chromiumlinux-splash.png"
+test -s "$WORK/chromiumlinux-splash.png"
 cp "$ROOT"/installer/simple-cdd/profiles/chromiumlinux.* "$WORK/profiles/"
 cp "$ROOT/packaging/chromiumlinux-desktop/DEBIAN/control" "$WORK/pkgroot/DEBIAN/control"
 cp -a "$ROOT/desktop" "$ROOT/theme" "$ROOT/plasma" "$WORK/pkgroot/usr/share/chromiumlinux/"
