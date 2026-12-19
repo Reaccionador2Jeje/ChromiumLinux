@@ -6,7 +6,7 @@ if [[ "$EUID" -eq 0 ]]; then
   echo "Run this script as your desktop user, not with sudo." >&2
   exit 1
 fi
-for cmd in plasma-apply-colorscheme kbuildsycoca6 qdbus6 xdg-settings kwriteconfig6; do
+for cmd in plasma-apply-colorscheme lookandfeeltool kbuildsycoca6 qdbus6 xdg-settings kwriteconfig6; do
   command -v "$cmd" >/dev/null || { echo "Missing command: $cmd" >&2; exit 1; }
 done
 
@@ -17,6 +17,7 @@ rm -rf "$HOME/.local/share/icons/ChromiumLinux"
 cp -a "$THEME/icons/ChromiumLinux" "$HOME/.local/share/icons/"
 install -m 0644 "$THEME/wallpaper.svg" "$HOME/.local/share/wallpapers/ChromiumLinux/wallpaper.svg"
 
+lookandfeeltool -a org.kde.breeze.desktop
 plasma-apply-colorscheme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group Icons --key Theme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
