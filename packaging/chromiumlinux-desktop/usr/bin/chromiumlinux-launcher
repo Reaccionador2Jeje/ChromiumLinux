@@ -118,8 +118,6 @@ class ChromiumLauncher(Gtk.Window):
                 continue
             if not app.should_show():
                 continue
-            if app.get_nodisplay():
-                continue
             app_id = app.get_id() or app.get_name()
             unique[app_id] = app
         return sorted(unique.values(), key=lambda item: item.get_display_name().casefold())
@@ -306,6 +304,17 @@ class ChromiumLauncher(Gtk.Window):
         return False
 
 def main():
+    if "--version" in sys.argv:
+        print("ChromiumLinux Launcher 0.2.0")
+        return 0
+    if "--list" in sys.argv:
+        for desktop_app in ChromiumLauncher.load_apps():
+            print(desktop_app.get_display_name())
+        return 0
+    if "--check" in sys.argv:
+        available = ChromiumLauncher.load_apps()
+        print("GTK launcher runtime OK; {} visible applications discovered.".format(len(available)))
+        return 0
     css = Gtk.CssProvider()
     css.load_from_data(CSS.encode("utf-8"))
     Gtk.StyleContext.add_provider_for_screen(
