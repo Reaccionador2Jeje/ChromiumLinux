@@ -1,0 +1,26 @@
+# ChromiumLinux installer GTK2 theme (rootskel-gtk / Debian Installer)
+style "chromiumlinux-default" {
+ bg[NORMAL]="#101b2b" bg[PRELIGHT]="#1b2d45" bg[ACTIVE]="#223b5d"
+ bg[SELECTED]="#245da8" bg[INSENSITIVE]="#182638"
+ fg[NORMAL]="#e8f1fc" fg[PRELIGHT]="#ffffff" fg[ACTIVE]="#ffffff"
+ fg[SELECTED]="#ffffff" fg[INSENSITIVE]="#8193aa"
+ base[NORMAL]="#0b1422" base[PRELIGHT]="#17263b" base[ACTIVE]="#1c3555"
+ base[SELECTED]="#245da8" base[INSENSITIVE]="#152235"
+ text[NORMAL]="#e8f1fc" text[PRELIGHT]="#ffffff" text[ACTIVE]="#ffffff"
+ text[SELECTED]="#ffffff" text[INSENSITIVE]="#8193aa"
+ xthickness=2 ythickness=2
+}
+style "chromiumlinux-button" = "chromiumlinux-default" {
+ bg[NORMAL]="#1a2d47" bg[PRELIGHT]="#24466f" bg[ACTIVE]="#245da8"
+ xthickness=5 ythickness=4
+}
+style "chromiumlinux-entry" = "chromiumlinux-default" { xthickness=4 ythickness=4 }
+class "GtkWidget" style "chromiumlinux-default"
+class "GtkButton" style "chromiumlinux-button"
+class "GtkEntry" style "chromiumlinux-entry"
+class "GtkTextView" style "chromiumlinux-default"
+class "GtkTreeView" style "chromiumlinux-default"
+class "GtkMenu" style "chromiumlinux-default"
+class "GtkMenuItem" style "chromiumlinux-default"
+class "GtkNotebook" style "chromiumlinux-default"
+class "GtkProgressBar" style "chromiumlinux-button"
