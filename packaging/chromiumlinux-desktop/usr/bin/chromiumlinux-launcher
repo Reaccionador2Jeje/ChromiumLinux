@@ -1,261 +1,119 @@
 #!/usr/bin/python3
-"""ChromiumLinux's native searchable GTK application launcher."""
+"""ChromiumLinux full-screen ChromeOS-inspired application launcher."""
 from __future__ import annotations
 
 import sys
-
 import gi
+
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 APP_NAME = "ChromiumLinux"
-ACCENT = "#65a9ff"
-BACKGROUND = "#101a2a"
-CARD = "#19283d"
-MUTED = "#9aacc5"
-
-CATEGORIES = [
-    ("all", "Todas", "view-grid-symbolic"),
-    ("Internet", "Internet", "network-wired-symbolic"),
-    ("Office", "Oficina", "x-office-document-symbolic"),
-    ("Development", "Desarrollo", "applications-development-symbolic"),
-    ("Graphics", "Gráficos", "applications-graphics-symbolic"),
-    ("AudioVideo", "Multimedia", "applications-multimedia-symbolic"),
-    ("Game", "Juegos", "applications-games-symbolic"),
-    ("System", "Sistema", "applications-system-symbolic"),
-    ("Utility", "Utilidades", "applications-utilities-symbolic"),
-]
-
-CSS = f"""
-window.launcher-window {{
-  background: {BACKGROUND};
-  color: #f3f7ff;
-}}
-headerbar {{
-  background: #142238;
-  border: 0;
-  box-shadow: none;
-  min-height: 54px;
-}}
-.search-entry {{
-  background: #223650;
-  color: #ffffff;
-  border: 1px solid #365577;
-  border-radius: 12px;
-  padding: 10px 13px;
-  min-height: 22px;
-}}
-.search-entry:focus {{
-  border-color: {ACCENT};
-  box-shadow: 0 0 0 2px alpha({ACCENT}, 0.18);
-}}
-.category-button {{
-  background: transparent;
-  color: #bdcce0;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-height: 38px;
-}}
-.category-button:hover {{ background: #223650; color: white; }}
-.category-button.active {{ background: #254b78; color: white; }}
-.app-tile {{
-  background: {CARD};
-  border: 1px solid #263d5b;
-  border-radius: 14px;
-  color: #f3f7ff;
-  padding: 14px 8px;
-  min-height: 104px;
-}}
-.app-tile:hover {{
-  background: #233c5c;
-  border-color: {ACCENT};
-}}
-.app-name {{ color: #f3f7ff; font-weight: 600; }}
-.muted {{ color: {MUTED}; }}
-.section-title {{ color: #f3f7ff; font-size: 18px; font-weight: 700; }}
+CSS = """
+window.launcher-window { background: #edf4ff; color: #202b3c; }
+.topbar { background: rgba(255,255,255,0.94); border-bottom: 1px solid #dce6f5; padding: 18px 28px; }
+.brand { color: #24364d; font-size: 18px; font-weight: 700; }
+.search-entry { background: #ffffff; color: #202b3c; border: 1px solid #d8e3f2; border-radius: 24px; padding: 13px 20px; min-height: 24px; font-size: 15px; }
+.search-entry:focus { border: 2px solid #4285f4; }
+.section-title { color: #26364b; font-size: 20px; font-weight: 700; }
+.app-tile { background: transparent; border: 1px solid transparent; border-radius: 20px; color: #26364b; padding: 18px 10px 14px; min-height: 122px; }
+.app-tile:hover, .app-tile:focus { background: #ffffff; border-color: #dce7f6; }
+.app-name { color: #26364b; font-size: 13px; font-weight: 600; }
+.muted { color: #667b98; }
 """
-
-def category_key(app: Gio.DesktopAppInfo) -> str:
-    raw = app.get_categories() or ""
-    values = set(raw.split(";"))
-    for key, _label, _icon in CATEGORIES[1:]:
-        if key in values:
-            return key
-    return "Utility"
-
-def app_search_text(app: Gio.DesktopAppInfo) -> str:
-    return " ".join(filter(None, [
-        app.get_display_name(),
-        app.get_name(),
-        app.get_description() or "",
-        app.get_executable() or "",
-        app.get_categories() or "",
-    ])).casefold()
+def app_search_text(app):
+    return " ".join(filter(None, [app.get_display_name(), app.get_name(),
+        app.get_description() or "", app.get_executable() or "",
+        app.get_categories() or ""])).casefold()
 
 class ChromiumLauncher(Gtk.Window):
     def __init__(self):
-        super().__init__(title=f"{APP_NAME} Launcher")
+        super().__init__(title=APP_NAME)
         self.set_name("chromiumlinux-launcher")
         self.set_wmclass("chromiumlinux-launcher", "ChromiumLinux")
-        self.set_default_size(900, 610)
-        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_decorated(False)
         self.set_resizable(True)
         self.get_style_context().add_class("launcher-window")
-        self.selected_category = "all"
-        self.search_text = ""
         self.apps = self.load_apps()
         self.filtered = list(self.apps)
-        self.buttons = []
         self.build_ui()
         self.render_apps()
         self.connect("key-press-event", self.on_key_press)
+        self.fullscreen()
+        self.search.grab_focus()
 
     @staticmethod
     def load_apps():
         unique = {}
         for app in Gio.AppInfo.get_all():
-            if not isinstance(app, Gio.DesktopAppInfo):
-                continue
-            if not app.should_show():
-                continue
-            app_id = app.get_id() or app.get_name()
-            unique[app_id] = app
-        return sorted(unique.values(), key=lambda item: item.get_display_name().casefold())
+            if isinstance(app, Gio.DesktopAppInfo) and app.should_show():
+                unique[app.get_id() or app.get_name()] = app
+        return sorted(unique.values(), key=lambda app: app.get_display_name().casefold())
 
     def build_ui(self):
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        self.add(outer)
-
-        header = Gtk.HeaderBar()
-        header.set_show_close_button(True)
-        header.set_title("ChromiumLinux")
-        header.set_subtitle("Aplicaciones")
-        self.set_titlebar(header)
-
-        search_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        search_box.set_margin_start(18)
-        search_box.set_margin_end(18)
-        search_box.set_margin_top(18)
-        search_box.set_margin_bottom(16)
-        search_icon = Gtk.Image.new_from_icon_name("system-search-symbolic", Gtk.IconSize.BUTTON)
-        search_box.pack_start(search_icon, False, False, 0)
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(root)
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        top.get_style_context().add_class("topbar")
+        logo = Gtk.Image.new_from_icon_name("chromiumlinux", Gtk.IconSize.DIALOG)
+        logo.set_pixel_size(36)
+        top.pack_start(logo, False, False, 0)
+        brand = Gtk.Label(label="ChromiumLinux")
+        brand.get_style_context().add_class("brand")
+        top.pack_start(brand, False, False, 0)
         self.search = Gtk.SearchEntry()
-        self.search.set_placeholder_text("Buscar aplicaciones, herramientas y categorías…")
+        self.search.set_placeholder_text("Buscar aplicaciones…")
+        self.search.set_size_request(420, 48)
         self.search.set_hexpand(True)
+        self.search.set_max_width_chars(48)
         self.search.get_style_context().add_class("search-entry")
         self.search.connect("search-changed", self.on_search_changed)
-        search_box.pack_start(self.search, True, True, 0)
-        outer.pack_start(search_box, False, False, 0)
+        top.pack_start(self.search, True, True, 0)
+        count = Gtk.Label(label="ESC para cerrar")
+        count.get_style_context().add_class("muted")
+        top.pack_end(count, False, False, 0)
+        root.pack_start(top, False, False, 0)
 
-        content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
-        outer.pack_start(content, True, True, 0)
-
-        sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-        sidebar.set_size_request(190, -1)
-        sidebar.set_margin_start(14)
-        sidebar.set_margin_end(12)
-        sidebar.set_margin_bottom(16)
-        content.pack_start(sidebar, False, False, 0)
-
-        for key, label, icon_name in CATEGORIES:
-            button = Gtk.Button()
-            button.set_relief(Gtk.ReliefStyle.NONE)
-            button.get_style_context().add_class("category-button")
-            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-            image = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.BUTTON)
-            text = Gtk.Label(label=label, xalign=0)
-            text.set_hexpand(True)
-            row.pack_start(image, False, False, 0)
-            row.pack_start(text, True, True, 0)
-            button.add(row)
-            button.connect("clicked", self.on_category_clicked, key)
-            sidebar.pack_start(button, False, False, 0)
-            self.buttons.append((key, button))
-        self.set_active_category("all")
-
-        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-        content.pack_start(separator, False, False, 0)
-
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        right.set_margin_start(22)
-        right.set_margin_end(22)
-        right.set_margin_bottom(18)
-        right.set_margin_top(10)
-        content.pack_start(right, True, True, 0)
-
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        self.section = Gtk.Label(xalign=0)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        body.set_margin_top(34)
+        body.set_margin_bottom(24)
+        body.set_margin_start(56)
+        body.set_margin_end(56)
+        root.pack_start(body, True, True, 0)
+        self.section = Gtk.Label(xalign=0, label="Todas las aplicaciones")
         self.section.get_style_context().add_class("section-title")
-        title_row.pack_start(self.section, True, True, 0)
-        self.count = Gtk.Label()
-        self.count.get_style_context().add_class("muted")
-        title_row.pack_end(self.count, False, False, 0)
-        right.pack_start(title_row, False, False, 0)
+        body.pack_start(self.section, False, False, 0)
 
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.set_shadow_type(Gtk.ShadowType.NONE)
-        right.pack_start(scroll, True, True, 0)
+        body.pack_start(scroll, True, True, 0)
         self.flow = Gtk.FlowBox()
         self.flow.set_selection_mode(Gtk.SelectionMode.NONE)
         self.flow.set_homogeneous(True)
-        self.flow.set_row_spacing(12)
-        self.flow.set_column_spacing(12)
-        self.flow.set_min_children_per_line(2)
-        self.flow.set_max_children_per_line(5)
+        self.flow.set_row_spacing(20)
+        self.flow.set_column_spacing(18)
+        self.flow.set_min_children_per_line(3)
+        self.flow.set_max_children_per_line(8)
         self.flow.set_activate_on_single_click(False)
         scroll.add(self.flow)
 
-        footer = Gtk.Label(label="Escribe para buscar · Enter abre el primer resultado · Esc cierra")
-        footer.get_style_context().add_class("muted")
-        footer.set_margin_top(10)
-        footer.set_margin_bottom(12)
-        outer.pack_end(footer, False, False, 0)
-
-    def set_active_category(self, key):
-        self.selected_category = key
-        for item_key, button in self.buttons:
-            context = button.get_style_context()
-            if item_key == key:
-                context.add_class("active")
-            else:
-                context.remove_class("active")
-
-    def on_category_clicked(self, _button, key):
-        self.set_active_category(key)
-        self.render_apps()
-
     def on_search_changed(self, entry):
-        self.search_text = entry.get_text().strip().casefold()
+        query = entry.get_text().strip().casefold()
+        self.filtered = [app for app in self.apps if not query or query in app_search_text(app)]
+        self.section.set_text("Resultados de búsqueda" if query else "Todas las aplicaciones")
         self.render_apps()
 
     def render_apps(self):
         for child in self.flow.get_children():
             self.flow.remove(child)
-        if self.selected_category == "all":
-            label = "Resultados" if self.search_text else "Todas las aplicaciones"
-        else:
-            label = next((item[1] for item in CATEGORIES if item[0] == self.selected_category), "Aplicaciones")
-        self.section.set_text(label)
-
-        matches = []
-        for app in self.apps:
-            if self.selected_category != "all" and category_key(app) != self.selected_category:
-                continue
-            if self.search_text and self.search_text not in app_search_text(app):
-                continue
-            matches.append(app)
-        self.filtered = matches
-        self.count.set_text(f"{len(matches)} aplicaciones")
-        for app in matches:
+        for app in self.filtered:
             self.flow.add(self.make_tile(app))
-        if not matches:
-            empty = Gtk.Label(label="No encontramos aplicaciones.\nPrueba con otra búsqueda.")
-            empty.set_justify(Gtk.Justification.CENTER)
-            empty.set_margin_top(70)
+        if not self.filtered:
+            empty = Gtk.Label(label="No se encontraron aplicaciones")
             empty.get_style_context().add_class("muted")
+            empty.set_margin_top(80)
             self.flow.add(empty)
         self.flow.show_all()
 
@@ -263,13 +121,12 @@ class ChromiumLauncher(Gtk.Window):
         button = Gtk.Button()
         button.set_relief(Gtk.ReliefStyle.NONE)
         button.get_style_context().add_class("app-tile")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         icon = app.get_icon()
-        image = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG) if icon else Gtk.Image.new_from_icon_name(
-            "application-x-executable", Gtk.IconSize.DIALOG)
-        image.set_pixel_size(42)
+        image = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG) if icon else Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.DIALOG)
+        image.set_pixel_size(56)
         name = Gtk.Label(label=app.get_display_name())
-        name.set_max_width_chars(19)
+        name.set_max_width_chars(20)
         name.set_ellipsize(Pango.EllipsizeMode.END)
         name.get_style_context().add_class("app-name")
         box.pack_start(image, True, True, 0)
@@ -284,11 +141,9 @@ class ChromiumLauncher(Gtk.Window):
             app.launch([], None)
             self.destroy()
         except GLib.Error as error:
-            dialog = Gtk.MessageDialog(
-                transient_for=self, flags=Gtk.DialogFlags.MODAL,
+            dialog = Gtk.MessageDialog(transient_for=self, flags=Gtk.DialogFlags.MODAL,
                 message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE,
-                text="No se pudo abrir la aplicación",
-            )
+                text="No se pudo abrir la aplicación")
             dialog.format_secondary_text(str(error))
             dialog.run()
             dialog.destroy()
@@ -297,9 +152,6 @@ class ChromiumLauncher(Gtk.Window):
         if event.keyval == Gdk.KEY_Escape:
             self.destroy()
             return True
-        if event.keyval == Gdk.KEY_l and event.state & Gdk.ModifierType.CONTROL_MASK:
-            self.search.grab_focus()
-            return True
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and self.filtered:
             self.launch_app(None, self.filtered[0])
             return True
@@ -307,26 +159,24 @@ class ChromiumLauncher(Gtk.Window):
 
 def main():
     if "--version" in sys.argv:
-        print("ChromiumLinux Launcher 0.2.0")
+        print("ChromiumLinux Launcher 0.3.0")
         return 0
     if "--list" in sys.argv:
-        for desktop_app in ChromiumLauncher.load_apps():
-            print(desktop_app.get_display_name())
+        for app in ChromiumLauncher.load_apps():
+            print(app.get_display_name())
         return 0
     if "--check" in sys.argv:
-        available = ChromiumLauncher.load_apps()
-        print("GTK launcher runtime OK; {} visible applications discovered.".format(len(available)))
+        apps = ChromiumLauncher.load_apps()
+        print(f"GTK launcher runtime OK; {len(apps)} visible applications discovered.")
         return 0
     css = Gtk.CssProvider()
     css.load_from_data(CSS.encode("utf-8"))
-    Gtk.StyleContext.add_provider_for_screen(
-        Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-    )
-    window = ChromiumLauncher()
-    window.connect("destroy", Gtk.main_quit)
-    window.show_all()
-    window.search.grab_focus()
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    win = ChromiumLauncher()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
     Gtk.main()
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
