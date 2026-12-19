@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+<rect width="960" height="300" rx="26" fill="#202124"/>
+<circle cx="150" cy="150" r="86" fill="#8ab4f8"/>
+<circle cx="150" cy="150" r="55" fill="#202124"/>
+<path d="M150 75a75 75 0 0 1 65 38l-33 19a37 37 0 0 0-32-19z" fill="#ea4335"/>
+<path d="M215 113a75 75 0 0 1-1 75l-34-19a37 37 0 0 0 1-37z" fill="#fbbc04"/>
+<path d="M214 188a75 75 0 0 1-64 37v-39a37 37 0 0 0 32-18z" fill="#34a853"/>
+<path d="M150 225a75 75 0 0 1-65-37l34-19a37 37 0 0 0 31 18z" fill="#4285f4"/>
+<text x="285" y="135" fill="#fff" font-family="Arial,sans-serif" font-size="62" font-weight="700">ChromiumLinux</text>
+<text x="290" y="190" fill="#bdc1c6" font-family="Arial,sans-serif" font-size="27">Network Installer</text>
+</svg>
