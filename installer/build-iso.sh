@@ -83,6 +83,13 @@ profiles="chromiumlinux"
 server="deb.debian.org"
 debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
+# Debian-CD defaults CONTRIB/NONFREE off unless explicitly enabled. Keep these
+# flags aligned with mirror_components so distcheck sees every package index.
+export CONTRIB=1
+export NONFREE=1
+export NONFREE_COMPONENTS="non-free-firmware"
+# Avoid generating optional DEP-11 metadata that Simple-CDD does not consume.
+export DEP11=0
 profiles_udeb_dist="trixie"
 # Trixie no longer publishes i386 installer images; fetch the matching arch directly.
 DI_WWW_HOME="https://deb.debian.org/debian/dists/trixie/main/installer-%ARCH%/current/images"
