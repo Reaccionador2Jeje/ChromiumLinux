@@ -62,6 +62,7 @@ install -Dm0755 "$ROOT/packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-app
 chmod 0755 "$WORK/pkgroot/usr/share/chromiumlinux/desktop/plasma/apply-desktop.sh"
 PACKAGE_VERSION="$(sed -n 's/^Version: //p' "$WORK/pkgroot/DEBIAN/control" | head -n1)"
 dpkg-deb --build --root-owner-group "$WORK/pkgroot" "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb"
+cp -v "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb" "$WORK/local-packages/"
 
 cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux"
