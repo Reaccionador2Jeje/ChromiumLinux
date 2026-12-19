@@ -12,14 +12,19 @@ on:
       - "plasma/**"
   workflow_dispatch:
     inputs:
-      upload_artifact:
-        description: Upload the generated ISO as a workflow artifact
+      release_tag:
+        description: "Optional stable release tag (for example v0.1.0). Leave empty for a nightly release."
+        type: string
+        default: ""
+        required: false
+      prerelease:
+        description: "Mark the release as a prerelease (recommended for nightly builds)."
         type: boolean
         default: true
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: chromiumlinux-netinst
@@ -27,7 +32,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Debian 13 amd64 netinst
+    name: Build and publish Debian 13 amd64 netinst
     runs-on: ubuntu-24.04
     container:
       image: debian:trixie
@@ -45,30 +50,64 @@ jobs:
           chmod +x installer/build-iso.sh
           ./installer/build-iso.sh
 
-      - name: List generated images
+      - name: Validate generated images and checksums
+        shell: bash
         run: |
-          set -eu
-          find dist -maxdepth 1 -type f -printf '%f %k KB\n'
-          test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          for iso in dist/*.iso; do
-            [ -f "$iso" ] || continue
+          set -Eeuo pipefail
+          shopt -s nullglob
+          isos=(dist/*.iso)
+          checksums=(dist/*.sha256)
+          (("${#isos[@]}" > 0)) || { echo "No ISO was generated." >&2; exit 1; }
+          (("${#checksums[@]}" > 0)) || { echo "No SHA256 file was generated." >&2; exit 1; }
+          for iso in "${isos[@]}"; do
             bytes="$(stat -c '%s' "$iso")"
             mib="$((bytes / 1024 / 1024))"
             echo "$iso: $mib MiB"
-            test "$bytes" -ge $((100 * 1024 * 1024))
-            test "$bytes" -lt $((1024 * 1024 * 1024))
+            (( bytes >= 100 * 1024 * 1024 && bytes < 1024 * 1024 * 1024 ))
           done
-          test -n "$(find dist -maxdepth 1 -type f -name '*.sha256' -print -quit)"
-          for checksum in dist/*.sha256; do
-            [ -f "$checksum" ] || continue
+          for checksum in "${checksums[@]}"; do
             (cd dist && sha256sum --check "$(basename "$checksum")")
           done
 
-      - name: Upload ISO and checksums
-        if: ${{ inputs.upload_artifact }}
+      - name: Upload ISO build artifact
         uses: actions/upload-artifact@v4
         with:
           name: chromiumlinux-debian13-amd64-netinst
           path: dist/*
           if-no-files-found: error
           retention-days: 14
+
+      - name: Select release version
+        id: release_meta
+        shell: bash
+        env:
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+          PRERELEASE_INPUT: ${{ inputs.prerelease }}
+        run: |
+          set -Eeuo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -n "$RELEASE_TAG_INPUT" ]]; then
+            tag="$RELEASE_TAG_INPUT"
+            prerelease="$PRERELEASE_INPUT"
+          else
+            tag="nightly-$(date -u +%Y%m%d)-${GITHUB_SHA:0:7}"
+            prerelease="true"
+          fi
+          if [[ ! "$tag" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "Invalid release tag: $tag" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "name=ChromiumLinux 13 Netinst ($tag)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: ${{ steps.release_meta.outputs.name }}
+          prerelease: ${{ steps.release_meta.outputs.prerelease }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.iso
+            dist/*.sha256
