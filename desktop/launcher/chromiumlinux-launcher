@@ -1,71 +1,114 @@
 #!/usr/bin/env python3
-"""Small searchable application menu for ChromiumLinux."""
+"""Search and launch visible desktop applications without invoking a shell."""
+from __future__ import annotations
+import configparser
 import os
+import shlex
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-def applications():
+APP_DIRS = (
+    Path("/usr/share/applications"),
+    Path("/usr/local/share/applications"),
+    Path.home() / ".local/share/applications",
+)
+CATEGORY_NAMES = {
+    "AudioVideo": "Multimedia", "Development": "Desarrollo",
+    "Education": "Educación", "Game": "Juegos", "Graphics": "Gráficos",
+    "Network": "Internet", "Office": "Oficina", "Science": "Ciencia",
+    "Settings": "Configuración", "System": "Sistema", "Utility": "Utilidades",
+}
+FIELD_CODES = set("fFuUdDnNickvm")
+
+def desktop_apps():
     found = {}
-    roots = [Path("/usr/share/applications"), Path.home() / ".local/share/applications"]
-    for root in roots:
-        if not root.exists():
+    current_desktops = set(os.environ.get("XDG_CURRENT_DESKTOP", "").split(":"))
+    for root in APP_DIRS:
+        if not root.is_dir():
             continue
-        for path in root.glob("*.desktop"):
+        for path in root.rglob("*.desktop"):
+            parser = configparser.ConfigParser(interpolation=None, strict=False)
+            parser.optionxform = str
             try:
-                data = path.read_text(errors="replace")
-            except OSError:
+                parser.read(path, encoding="utf-8")
+                entry = parser["Desktop Entry"]
+            except (OSError, KeyError, configparser.Error):
                 continue
-            fields = {}
-            for line in data.splitlines():
-                if "=" in line and not line.startswith("#"):
-                    key, value = line.split("=", 1)
-                    if key in {"Name", "Exec", "NoDisplay", "Hidden", "Terminal"}:
-                        fields[key] = value
-            if fields.get("NoDisplay") == "true" or fields.get("Hidden") == "true":
+            if entry.get("Type", "Application") != "Application":
                 continue
-            name, command = fields.get("Name"), fields.get("Exec")
-            if name and command:
-                found[name] = (command, fields.get("Terminal") == "true")
+            if entry.getboolean("Hidden", fallback=False) or entry.getboolean("NoDisplay", fallback=False):
+                continue
+            only_show = set(entry.get("OnlyShowIn", "").split(";")) - {""}
+            not_show = set(entry.get("NotShowIn", "").split(";")) - {""}
+            if only_show and current_desktops and not (only_show & current_desktops):
+                continue
+            if not_show & current_desktops:
+                continue
+            name, command = entry.get("Name", "").strip(), entry.get("Exec", "").strip()
+            try_exec = entry.get("TryExec", "").strip()
+            if not name or not command or (try_exec and shutil.which(try_exec) is None):
+                continue
+            categories = [CATEGORY_NAMES.get(x, x) for x in entry.get("Categories", "").split(";") if x]
+            found[name] = {"exec": command, "terminal": entry.getboolean("Terminal", fallback=False),
+                           "categories": categories}
     return sorted(found.items(), key=lambda item: item[0].casefold())
+
+def command_argv(exec_line):
+    tokens = shlex.split(exec_line)
+    cleaned = []
+    for token in tokens:
+        if token.startswith("%") and len(token) == 2 and token[1] in FIELD_CODES:
+            continue
+        token = token.replace("%%", "%")
+        for code in FIELD_CODES:
+            token = token.replace("%" + code, "")
+        cleaned.append(token)
+    return [arg for arg in cleaned if arg]
 
 def main():
     if not shutil.which("kdialog"):
-        print("Install kdialog: sudo apt install kdialog", file=sys.stderr)
+        print("Falta kdialog: sudo apt install kdialog", file=sys.stderr)
         return 1
-    apps = applications()
+    apps = desktop_apps()
     if not apps:
+        subprocess.run(["kdialog", "--msgbox", "No se encontraron aplicaciones instaladas."], check=False)
         return 0
-    query = subprocess.run(["kdialog", "--title", "ChromiumLinux", "--inputbox",
-                            "Buscar una aplicación:"], text=True, capture_output=True)
-    if query.returncode != 0:
+    query = subprocess.run(["kdialog", "--title", "ChromiumLinux · Launcher", "--inputbox",
+                            "Busca por nombre o categoría:"], text=True, capture_output=True)
+    if query.returncode:
         return 0
     term = query.stdout.strip().casefold()
-    matches = [(name, spec) for name, spec in apps if term in name.casefold()][:35]
+    matches = [(name, info) for name, info in apps
+               if term in name.casefold() or any(term in c.casefold() for c in info["categories"])][:45]
     if not matches:
         subprocess.run(["kdialog", "--title", "ChromiumLinux", "--msgbox",
-                        "No se encontraron aplicaciones."], check=False)
+                        "No hay resultados para esa búsqueda."], check=False)
         return 0
-    args = ["kdialog", "--title", "ChromiumLinux · Aplicaciones", "--menu",
-            "Selecciona una aplicación:"]
-    for name, _ in matches:
-        args.extend([name, name])
-    selected = subprocess.run(args, text=True, capture_output=True)
-    if selected.returncode != 0 or not selected.stdout.strip():
+    menu = ["kdialog", "--title", "ChromiumLinux · Aplicaciones", "--menu",
+            "Selecciona una aplicación para abrirla:"]
+    for name, info in matches:
+        category = info["categories"][0] if info["categories"] else "Aplicaciones"
+        menu.extend([name, f"{category} · {name}"])
+    selected = subprocess.run(menu, text=True, capture_output=True)
+    if selected.returncode or not selected.stdout.strip():
         return 0
-    command, terminal = dict(matches)[selected.stdout.strip()]
-    # Desktop Exec fields contain field codes; remove them before shell parsing.
-    import shlex
-    command = command.replace("%U", "").replace("%u", "").replace("%F", "").replace("%f", "").strip()
-    argv = shlex.split(command)
+    info = dict(matches).get(selected.stdout.strip())
+    if not info:
+        return 0
+    argv = command_argv(info["exec"])
     if not argv:
         return 0
-    if terminal:
-        subprocess.Popen(["konsole", "-e", *argv], start_new_session=True)
-    else:
-        subprocess.Popen(argv, start_new_session=True,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        if info["terminal"]:
+            subprocess.Popen(["konsole", "-e", *argv], start_new_session=True)
+        else:
+            subprocess.Popen(argv, start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as error:
+        subprocess.run(["kdialog", "--error", f"No se pudo iniciar la aplicación: {error}"], check=False)
+        return 1
     return 0
 
 if __name__ == "__main__":
