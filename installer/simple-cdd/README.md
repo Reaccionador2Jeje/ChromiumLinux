@@ -1,15 +1,13 @@
 # ChromiumLinux network installer profile
 
-This profile is consumed by `simple-cdd` to build a Debian Installer image.
-It downloads packages from Debian mirrors during installation; it does not bundle
-a complete installed desktop into the ISO.
+This is a Simple-CDD profile for a customized Debian Installer image. The
+installer downloads the selected desktop packages from Debian mirrors rather
+than carrying a complete installed operating system on the ISO.
 
-The preseed currently sets Spanish (Chile), Latin American keyboard, Santiago
-timezone, and a KDE Plasma desktop task. Partitioning directives are destructive
-when used on a real disk. The production profile must be changed to interactive
-partitioning before public release; this repository intentionally does not ship
-an unattended disk-erasing installer.
+The profile presets Spanish (Chile), Latin American keyboard, a ChromiumLinux
+hostname, and the Santiago timezone. **Disk partitioning remains interactive**:
+the installer must show the normal partitioning screen and ask the user to
+confirm disk changes. No unattended partitioning recipe is included.
 
-The package name `chromiumlinux-desktop` is a future metapackage and must be
-built/published before the preseed can be used unchanged. For initial testing,
-remove it from pkgsel/include and use the packages profile instead.
+Simple-CDD adds profile selection to the Debian Installer. The
+`chromiumlinux.packages` file lists the packages for the desktop profile.
