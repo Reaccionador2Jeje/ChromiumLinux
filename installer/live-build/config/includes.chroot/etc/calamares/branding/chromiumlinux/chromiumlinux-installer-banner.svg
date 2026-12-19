@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202124"/><stop offset="1" stop-color="#30343b"/></linearGradient></defs>
+<rect width="960" height="300" rx="28" fill="url(#bg)"/>
+<circle cx="150" cy="150" r="88" fill="#8ab4f8"/>
+<circle cx="150" cy="150" r="58" fill="#202124"/>
+<path d="M150 75a75 75 0 0 1 65 38l-33 19a37 37 0 0 0-32-19z" fill="#ea4335"/>
+<path d="M215 113a75 75 0 0 1-1 75l-34-19a37 37 0 0 0 1-37z" fill="#fbbc04"/>
+<path d="M214 188a75 75 0 0 1-64 37v-39a37 37 0 0 0 32-18z" fill="#34a853"/>
+<path d="M150 225a75 75 0 0 1-65-37l34-19a37 37 0 0 0 31 18z" fill="#4285f4"/>
+<text x="290" y="145" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="700">ChromiumLinux</text>
+<text x="294" y="196" fill="#bdc1c6" font-family="Arial,sans-serif" font-size="28">Installation experience</text>
+</svg>
