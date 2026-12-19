@@ -1,0 +1,60 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+TARGET="${1:?Calamares did not provide the target root mount point}"
+[[ "$TARGET" == /* && "$TARGET" != "/" && -d "$TARGET" ]] || {
+  echo "Invalid target root mount point: $TARGET" >&2
+  exit 2
+}
+[[ -b "$(findmnt -n -o SOURCE --target "$TARGET" 2>/dev/null || true)" || -d "$TARGET" ]] || {
+  echo "Target root is not mounted." >&2
+  exit 2
+}
+
+ARCH=amd64
+MIRROR=https://deb.debian.org/debian
+RELEASE=trixie
+DESKTOP_DEB_URL=https://github.com/Reaccionador2Jeje/ChromiumLinux/releases/latest/download/chromiumlinux-desktop.deb
+
+export DEBIAN_FRONTEND=noninteractive
+cleanup() {
+  for mountpoint in dev/pts dev proc sys; do
+    if mountpoint -q "$TARGET/$mountpoint"; then umount -lf "$TARGET/$mountpoint" || true; fi
+  done
+}
+trap cleanup EXIT
+
+debootstrap --arch="$ARCH" --variant=minbase \
+  --include=ca-certificates,curl,gnupg,systemd-sysv,linux-image-amd64 \
+  "$RELEASE" "$TARGET" "$MIRROR"
+
+install -d "$TARGET/etc/apt"
+cat > "$TARGET/etc/apt/sources.list" <<EOF
+deb $MIRROR $RELEASE main contrib non-free-firmware
+deb $MIRROR $RELEASE-updates main contrib non-free-firmware
+deb http://security.debian.org/debian-security $RELEASE-security main contrib non-free-firmware
+EOF
+
+cp -L /etc/resolv.conf "$TARGET/etc/resolv.conf"
+mount --bind /dev "$TARGET/dev"
+mount --bind /dev/pts "$TARGET/dev/pts"
+mount -t proc proc "$TARGET/proc"
+mount -t sysfs sys "$TARGET/sys"
+
+chroot "$TARGET" apt-get update
+chroot "$TARGET" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  systemd-sysv sudo network-manager network-manager-gnome \
+  sddm xserver-xorg kde-plasma-desktop plasma-workspace plasma-nm \
+  dolphin konsole ark chromium plasma-discover \
+  plymouth curl ca-certificates tar python3 python3-gi \
+  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+  breeze-cursor-theme qdbus-qt6 xdg-utils kdialog pkexec polkit-kde-agent-1 \
+  fonts-noto fonts-noto-color-emoji papirus-icon-theme
+
+curl -fL --retry 3 --retry-delay 2 "$DESKTOP_DEB_URL" -o "$TARGET/tmp/chromiumlinux-desktop.deb"
+chroot "$TARGET" apt-get install -y /tmp/chromiumlinux-desktop.deb
+rm -f "$TARGET/tmp/chromiumlinux-desktop.deb"
+
+chroot "$TARGET" systemctl enable NetworkManager sddm
+chroot "$TARGET" apt-get clean
+rm -rf "$TARGET/var/lib/apt/lists/"*
