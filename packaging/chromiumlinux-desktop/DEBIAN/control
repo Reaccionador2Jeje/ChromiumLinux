@@ -1,10 +1,10 @@
 Package: chromiumlinux-desktop
-Version: 0.3.0
+Version: 0.4.0
 Section: metapackages
 Priority: optional
 Architecture: all
 Maintainer: ChromiumLinux contributors
-Depends: chromium, plasma-discover, kdialog, plasma-workspace, plasma-desktop, qdbus-qt6, xdg-utils, python3, python3-gi, gir1.2-gtk-3.0
+Depends: chromium, plasma-discover, kdialog, plasma-workspace, plasma-desktop, breeze-cursor-theme, qdbus-qt6, xdg-utils, python3, python3-gi, gir1.2-gtk-3.0
 Description: ChromiumLinux desktop integration
  ChromeOS-inspired KDE Plasma taskbar with native pinned application launchers,
  ChromiumLinux color scheme, icon theme, and desktop apply utility.
