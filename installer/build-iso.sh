@@ -25,6 +25,9 @@ rsvg-convert --width 640 --height 480 --output "$WORK/chromiumlinux-splash.png" 
 convert "$WORK/chromiumlinux-splash.png" -colors 16 -depth 4 "PNG8:$WORK/chromiumlinux-splash-indexed.png"
 mv "$WORK/chromiumlinux-splash-indexed.png" "$WORK/chromiumlinux-splash.png"
 test -s "$WORK/chromiumlinux-splash.png"
+# Apply documented debian-cd overrides through Simple-CDD.
+export SPLASHPNG="$WORK/chromiumlinux-splash.png"
+export DISKINFO="ChromiumLinux 13 amd64 Network Installer"
 cp "$ROOT"/installer/simple-cdd/profiles/chromiumlinux.* "$WORK/profiles/"
 cp "$ROOT/packaging/chromiumlinux-desktop/DEBIAN/control" "$WORK/pkgroot/DEBIAN/control"
 cp -a "$ROOT/desktop" "$ROOT/theme" "$ROOT/plasma" "$WORK/pkgroot/usr/share/chromiumlinux/"
@@ -75,8 +78,16 @@ for image in "${images[@]}"; do
     echo "ERROR: ${image##*/} is ${size_mib} MiB; expected a netinst image between 100 MiB and 1 GiB." >&2
     exit 1
   fi
-  cp -v "$image" "$OUT/"
-  sha256sum "$OUT/$(basename "$image")" > "$OUT/$(basename "$image").sha256"
+  # Verify the custom ISOLINUX splash made it into the generated media.
+  splash_listing="$(xorriso -indev "$image" -find / -name splash.png -print 2>&1)"
+  if ! grep -q "splash.png" <<<"$splash_listing"; then
+    echo "ERROR: custom installer splash is missing from the generated ISO." >&2
+    printf "%s\\n" "$splash_listing" >&2
+    exit 1
+  fi
+  output_name="chromiumlinux-13-amd64-netinst.iso"
+  cp -v "$image" "$OUT/$output_name"
+  sha256sum "$OUT/$output_name" > "$OUT/$output_name.sha256"
 done
 echo "Netinst size check: all generated ISOs are between 100 MiB and 1 GiB."
 du -h "$OUT"/*.iso
