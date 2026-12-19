@@ -118,8 +118,6 @@ class ChromiumLauncher(Gtk.Window):
                 continue
             if not app.should_show():
                 continue
-            if app.get_nodisplay():
-                continue
             app_id = app.get_id() or app.get_name()
             unique[app_id] = app
         return sorted(unique.values(), key=lambda item: item.get_display_name().casefold())
