@@ -1,11 +1,14 @@
 [Desktop Entry]
+Version=1.0
 Type=Application
 Name=ChromiumLinux Launcher
 GenericName=Application Launcher
 Comment=Busca y abre aplicaciones instaladas
 Exec=/usr/bin/chromiumlinux-launcher
+TryExec=/usr/bin/chromiumlinux-launcher
 Icon=chromiumlinux
 Terminal=false
+DBusActivatable=false
+StartupNotify=true
 Categories=Utility;System;
 Keywords=launcher;applications;search;chromiumlinux;
-StartupNotify=true
