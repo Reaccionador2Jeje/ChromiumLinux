@@ -30,12 +30,12 @@ dpkg-deb --build --root-owner-group "$WORK/pkgroot" "$WORK/chromiumlinux-desktop
 cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux"
 server="deb.debian.org"
-debian_mirror="https://deb.debian.org/debian"
+debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
 CONF
 
 cd "$WORK"
-build-simple-cdd --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
+build-simple-cdd --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
   --local-packages "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb" \
   --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg
 
