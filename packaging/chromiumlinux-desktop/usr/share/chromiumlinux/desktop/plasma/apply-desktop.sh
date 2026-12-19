@@ -63,14 +63,13 @@ shelfPanel.height = 72;
 shelfPanel.lengthMode = 'fill';
 shelfPanel.floating = true;
 
-var appMenu = shelfPanel.addWidget('org.kde.plasma.kickoff');
-appMenu.currentConfigGroup = ['General'];
-appMenu.writeConfig('icon', 'chromiumlinux');
+// ChromeOS-style shelf: app drawer is a first-class pinned launcher.
 shelfPanel.addWidget('org.kde.plasma.panelspacer');
 var taskManager = shelfPanel.addWidget('org.kde.plasma.icontasks');
 taskManager.currentConfigGroup = ['General'];
 taskManager.writeConfig('launchers',
-  'applications:chromium.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop');
+  'applications:chromiumlinux-launcher.desktop,applications:chromium.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop');
+taskManager.writeConfig('iconSize', 48);
 taskManager.writeConfig('showOnlyCurrentScreen', false);
 taskManager.writeConfig('separateLaunchers', true);
 taskManager.reloadConfig();
@@ -79,6 +78,6 @@ shelfPanel.addWidget('org.kde.plasma.systemtray');
 shelfPanel.addWidget('org.kde.plasma.digitalclock');
 "
 echo "ChromiumLinux Plasma style, icon theme, GTK and KWin visual settings enabled."
-echo "ChromiumLinux Desktop V6 applied: custom Plasma style, icons, wallpaper, fonts and native taskbar."
+echo "ChromiumLinux Desktop V7 applied: centered ChromeOS-style shelf, full-screen app launcher, icons and wallpaper."
 echo "Right-click an app icon in the panel and choose 'Keep in Task Manager' to pin it."
 echo "Log out and back in if Plasma does not refresh the panel."
