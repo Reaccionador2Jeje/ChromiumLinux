@@ -30,3 +30,15 @@ chromiumlinux-launcher
 
 ## GitHub Actions
 CI compiles the Python source, imports GTK/Gio using Debian's system Python, validates the desktop entry and builds the Debian package staging tree. The package build marks the launcher executable before assembling the .deb.
+
+### Diagnostic commands
+
+The launcher also supports headless diagnostics for CI and troubleshooting:
+
+```bash
+chromiumlinux-launcher --version
+chromiumlinux-launcher --check
+chromiumlinux-launcher --list
+```
+
+`--check` verifies the GTK/Gio runtime and reports how many visible desktop applications were discovered. `--list` prints their display names without opening a window.
