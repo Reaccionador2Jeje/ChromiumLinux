@@ -10,10 +10,10 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 APP_NAME = "ChromiumLinux"
-ACCENT = "#65a9ff"
-BACKGROUND = "#101a2a"
-CARD = "#19283d"
-MUTED = "#9aacc5"
+ACCENT = "#1a73e8"
+BACKGROUND = "#f5f8fd"
+CARD = "#ffffff"
+MUTED = "#65758b"
 
 CATEGORIES = [
     ("all", "Todas", "view-grid-symbolic"),
@@ -30,18 +30,18 @@ CATEGORIES = [
 CSS = f"""
 window.launcher-window {{
   background: {BACKGROUND};
-  color: #f3f7ff;
+  color: #26364b;
 }}
 headerbar {{
-  background: #142238;
+  background: #ffffff;
   border: 0;
   box-shadow: none;
   min-height: 54px;
 }}
 .search-entry {{
-  background: #223650;
-  color: #ffffff;
-  border: 1px solid #365577;
+  background: #e8f0fe;
+  color: #26364b;
+  border: 1px solid #d5e1f2;
   border-radius: 12px;
   padding: 10px 13px;
   min-height: 22px;
@@ -52,29 +52,29 @@ headerbar {{
 }}
 .category-button {{
   background: transparent;
-  color: #bdcce0;
+  color: #52657e;
   border: 0;
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 38px;
 }}
 .category-button:hover {{ background: #223650; color: white; }}
-.category-button.active {{ background: #254b78; color: white; }}
+.category-button.active {{ background: #d2e3fc; color: #174ea6; }}
 .app-tile {{
   background: {CARD};
-  border: 1px solid #263d5b;
+  border: 1px solid #e1e8f2;
   border-radius: 14px;
   color: #f3f7ff;
   padding: 14px 8px;
   min-height: 104px;
 }}
 .app-tile:hover {{
-  background: #233c5c;
+  background: #eef4ff;
   border-color: {ACCENT};
 }}
-.app-name {{ color: #f3f7ff; font-weight: 600; }}
+.app-name {{ color: #26364b; font-weight: 600; }}
 .muted {{ color: {MUTED}; }}
-.section-title {{ color: #f3f7ff; font-size: 18px; font-weight: 700; }}
+.section-title {{ color: #26364b; font-size: 18px; font-weight: 700; }}
 """
 
 def category_key(app: Gio.DesktopAppInfo) -> str:
