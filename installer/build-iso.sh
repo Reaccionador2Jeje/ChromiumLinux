@@ -83,9 +83,8 @@ profiles="chromiumlinux"
 server="deb.debian.org"
 debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
-# Debian-CD defaults CONTRIB/NONFREE off unless explicitly enabled. Keep these
-# flags aligned with mirror_components so distcheck sees every package index.
-export CONTRIB=1
+# Keep contrib available from the network mirror, but do not ask Debian-CD to
+# validate a contrib index on CD1 when no contrib package is included there.
 export NONFREE=1
 export NONFREE_COMPONENTS="non-free-firmware"
 # Avoid generating optional DEP-11 metadata that Simple-CDD does not consume.
