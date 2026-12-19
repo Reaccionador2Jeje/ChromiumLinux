@@ -1,34 +1,39 @@
 # Development
 
-## Development principles
+## Principles
 
-1. Keep the base system Debian 13.
-2. Prefer Debian-packaged software and avoid unnecessary third-party repositories.
-3. Make scripts idempotent where practical.
-4. Never format disks, repartition storage, or modify bootloader settings from desktop setup scripts.
-5. Keep visual customization separate from package installation.
-6. Test changes on the ThinkPad E430 before describing hardware support as confirmed.
+- Debian 13 Trixie is the base.
+- KDE Plasma is the desktop shell foundation.
+- Chromium is the primary browser.
+- Desktop customization stays separate from package installation.
+- No unattended disk formatting or partitioning.
+- Hardware support claims require real-device testing.
 
 ## Milestones
 
-### M0 — Repository foundation
-- [x] Define project scope and hardware target.
-- [x] Add system diagnostics.
-- [x] Add a safe APT package installer.
+### Desktop foundation
+- [x] ChromiumLinux color scheme and icon theme.
+- [x] Plasma shelf applet and searchable launcher.
+- [x] Desktop package installation script.
+- [x] Desktop apply script and default-browser integration.
 
-### M1 — Desktop experience
-- [ ] Define the ChromiumLinux visual identity.
-- [ ] Create a ChromeOS-inspired KDE Plasma layout.
-- [ ] Configure Chromium integration and sensible defaults.
-- [ ] Add reversible apply/reset scripts.
+### Installer
+- [x] Simple-CDD Debian Installer profile.
+- [x] Spanish (Chile) and Latin American keyboard defaults.
+- [x] Network-based package installation profile.
+- [x] ISO builder and SHA-256 output.
+- [ ] Build and boot-test the ISO in a virtual machine.
+- [ ] Test installation on the ThinkPad E430.
 
-### M2 — Hardware validation
-- [ ] Test Intel HD 3000 rendering.
-- [ ] Test Broadcom BCM4313 Wi-Fi.
-- [ ] Test Realtek Ethernet and audio.
-- [ ] Test suspend/resume, brightness, battery, and external display.
+### Hardware validation
+- [ ] Intel HD 3000 rendering and video playback.
+- [ ] Broadcom BCM4313 Wi-Fi.
+- [ ] Realtek Ethernet and audio.
+- [ ] Suspend/resume, brightness, battery, and external display.
 
-### M3 — Reproducible image
-- [ ] Choose an image-building method compatible with Debian 13.
-- [ ] Build and test a live image.
-- [ ] Document installation and recovery.
+## Known limitations
+
+The first shelf is a Plasma applet, not a replacement compositor or a new
+window manager. The launcher is a small searchable menu over installed
+.desktop entries. The installer profile is based on Debian Installer and
+Simple-CDD; ISO size and package availability depend on the Debian mirror.
