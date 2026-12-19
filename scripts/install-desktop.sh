@@ -15,7 +15,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   plasma-workspace plasma-desktop plasma-nm systemsettings dolphin konsole ark \
   chromium plasma-discover kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
   papirus-icon-theme breeze-gtk-theme breeze-cursor-theme qdbus-qt6 xdg-utils \
-  python3-gi gir1.2-gtk-3.0 desktop-file-utils policykit-1
+  python3-gi gir1.2-gtk-3.0 desktop-file-utils pkexec polkit-kde-agent-1
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" /usr/share/applications/chromium-desktop.desktop
