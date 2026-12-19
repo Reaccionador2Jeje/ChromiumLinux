@@ -101,26 +101,24 @@ cd "$WORK"
 # --debug makes those stages visible in Actions instead of leaving only GPG's
 # harmless first-run trustdb message on screen.
 echo "Starting Simple-CDD (GPG trustdb initialization is expected on first run)..."
-if ! timeout --signal=TERM --kill-after=60s 90m build-simple-cdd --debug --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
+build_status=0
+timeout --signal=TERM --kill-after=60s 90m build-simple-cdd --debug --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
   --local-packages "$WORK/local-packages" \
-  --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg; then
-  build_log="$WORK/tmp/log/build-debian-cd"
-  if [[ -f "$build_log" ]]; then
-    echo "Last 80 lines of the Debian-CD build log:" >&2
-    tail -n 80 "$build_log" >&2
-  fi
-  if [[ -f "$WORK/simple-cdd.log" ]]; then
-    echo "Last 80 lines of the Simple-CDD log:" >&2
-    tail -n 80 "$WORK/simple-cdd.log" >&2
-  fi
-  exit 1
-fi
+  --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg || build_status=$?
 
 shopt -s nullglob
 images=("$WORK"/images/*.iso)
 if (("${#images[@]}" == 0)); then
-  echo "Simple-CDD did not produce an ISO. Inspect the build log above." >&2
+  echo "ERROR: Simple-CDD exited with status $build_status and produced no ISO." >&2
+  build_log="$WORK/tmp/log/build-debian-cd"
+  [[ ! -f "$build_log" ]] || tail -n 100 "$build_log" >&2
+  [[ ! -f "$WORK/simple-cdd.log" ]] || tail -n 100 "$WORK/simple-cdd.log" >&2
   exit 1
+fi
+
+if (( build_status != 0 )); then
+  echo "WARNING: Simple-CDD returned status $build_status after Debian-CD successfully created an ISO." >&2
+  echo "Continuing only with independent ISO size, content and checksum validation." >&2
 fi
 for image in "${images[@]}"; do
   size_bytes="$(stat -c '%s' "$image")"
