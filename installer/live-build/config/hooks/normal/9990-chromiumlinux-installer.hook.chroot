@@ -7,15 +7,15 @@ if [ -f /tmp/chromiumlinux-desktop.deb ]; then
     rm -f /tmp/chromiumlinux-desktop.deb
 fi
 
-# Use Debian's packaged Calamares modules and EFI helper integration, but
-# replace every visible installer identity and its top-level module sequence.
+# Keep Debian's tested Calamares module sequence and EFI helpers, replacing
+# the branding component and the Debian-specific installer launchers.
 install -d -m 0755 /etc/calamares/branding/chromiumlinux
 install -m 0644 /usr/share/chromiumlinux/installer/calamares/branding.desc \
     /etc/calamares/branding/chromiumlinux/branding.desc
 install -m 0644 /usr/share/chromiumlinux/installer/calamares/chromiumlinux-installer-banner.svg \
     /etc/calamares/branding/chromiumlinux/chromiumlinux-installer-banner.svg
-install -m 0644 /usr/share/chromiumlinux/installer/calamares/settings.conf \
-    /etc/calamares/settings.conf
+sed -i 's/^branding:[[:space:]]*debian$/branding: chromiumlinux/' /etc/calamares/settings.conf
+grep -Eq '^branding:[[:space:]]*chromiumlinux$' /etc/calamares/settings.conf
 rm -rf /etc/calamares/branding/debian
 rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
 rm -f /usr/share/applications/calamares-install-debian.desktop
