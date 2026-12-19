@@ -5,7 +5,7 @@ Inherits=breeze,hicolor
 Directories=scalable/apps
 
 [scalable/apps]
-Size= scalable
+Size=128
 Context=Applications
 Type=Scalable
 MinSize=16
