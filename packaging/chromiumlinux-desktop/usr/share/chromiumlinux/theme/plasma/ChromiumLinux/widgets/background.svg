@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <rect id="center" x="2" y="2" width="124" height="124" rx="22" fill="#ffffff" fill-opacity=".94" stroke="#dce7f6" stroke-width="2"/>
+ <rect id="hint-stretch-borders" x="0" y="0" width="1" height="1" fill="none"/>
+</svg>

@@ -46,7 +46,10 @@ jobs:
           /usr/bin/python3 desktop/launcher/chromiumlinux-launcher --version
 
       - name: Validate desktop entry
-        run: desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
+        run: |
+          desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
+          desktop-file-validate desktop/launcher/chromium-desktop.desktop
+          desktop-file-validate packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop
 
       - name: Validate Debian package metadata
         run: |
@@ -61,4 +64,13 @@ jobs:
           test -s plasma/org.chromiumlinux.shelf/contents/ui/main.qml
           test -s theme/ChromiumLinux.colors
           test -s theme/wallpaper.svg
+          test -s theme/plasma/ChromiumLinux/metadata.json
+          test -s theme/plasma/ChromiumLinux/plasmarc
+          test -s theme/icons/ChromiumLinux/index.theme
+          test -s packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop
+          test -s packaging/chromiumlinux-desktop/usr/share/chromiumlinux/theme/wallpaper.svg
+          test -s packaging/chromiumlinux-desktop/usr/share/chromiumlinux/theme/plasma/ChromiumLinux/metadata.json
+          test -s packaging/chromiumlinux-desktop/usr/share/chromiumlinux/theme/icons/ChromiumLinux/index.theme
+          test -s packaging/chromiumlinux-desktop/usr/share/applications/chromiumlinux-launcher.desktop
+          test -s packaging/chromiumlinux-desktop/usr/share/applications/chromium-desktop.desktop
           test -s installer/simple-cdd/profiles/chromiumlinux.packages

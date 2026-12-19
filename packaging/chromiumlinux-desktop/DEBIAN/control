@@ -1,5 +1,5 @@
 Package: chromiumlinux-desktop
-Version: 0.4.0
+Version: 0.5.0
 Section: metapackages
 Priority: optional
 Architecture: all

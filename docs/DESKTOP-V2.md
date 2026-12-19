@@ -1,6 +1,9 @@
-# ChromiumLinux Desktop V2 — Native Launcher
+# ChromiumLinux Desktop — ChromeOS-inspired Plasma shell
 
-The ChromiumLinux launcher is now a standalone GTK 3 desktop application, not a KDialog menu or a mockup.
+ChromiumLinux uses KDE Plasma 6 as the compositor and window manager, a native
+bottom shelf for pinned applications, and a standalone GTK 3 full-screen
+application launcher. The visual treatment applies ChromiumLinux's light
+ChromeOS-inspired surfaces, wallpaper, icon theme, color scheme and GTK settings.
 
 ## Features
 - Dark blue ChromiumLinux visual style with a responsive application grid.

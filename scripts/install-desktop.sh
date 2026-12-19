@@ -19,6 +19,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" /usr/share/applications/chromium-desktop.desktop
+install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop" /etc/xdg/autostart/chromiumlinux-desktop.desktop
 desktop-file-validate /usr/share/applications/chromiumlinux-launcher.desktop /usr/share/applications/chromium-desktop.desktop
 update-desktop-database /usr/share/applications
 echo "ChromiumLinux Desktop installed without the Plasma5Support compatibility module."

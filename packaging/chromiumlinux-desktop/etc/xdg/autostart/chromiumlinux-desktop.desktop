@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Apply ChromiumLinux Desktop
+Comment=Apply the ChromeOS-inspired ChromiumLinux Plasma desktop
+Exec=/usr/bin/chromiumlinux-apply-desktop
+TryExec=/usr/bin/chromiumlinux-apply-desktop
+Icon=chromiumlinux
+Terminal=false
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=KDE;

@@ -10,9 +10,12 @@ not ChromeOS, ChromiumOS, or an official Google product.
 
 - KDE Plasma desktop base.
 - Chromium as the default browser.
-- ChromiumLinux bottom shelf applet with app shortcuts.
-- Searchable application launcher.
-- Dark blue ChromiumLinux color scheme and icon theme.
+- ChromiumLinux light ChromeOS-inspired bottom shelf.
+- Full-screen searchable GTK application launcher.
+- Native pinned Chromium, Files, Terminal, Discover and System Settings launchers.
+- Light ChromiumLinux color scheme, Plasma desktop theme, cursor and icon theme.
+- Matching GTK 3/4 theme settings and wallpaper.
+- Login-time Plasma desktop application for repeatable session restyling.
 - Debian Installer profile built with Simple-CDD.
 - Network-oriented ISO builder: packages are downloaded during installation.
 

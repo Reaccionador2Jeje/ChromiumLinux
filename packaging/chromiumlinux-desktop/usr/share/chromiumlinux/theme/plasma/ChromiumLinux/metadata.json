@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "ChromiumLinux contributors"
+      }
+    ],
+    "Name": "ChromiumLinux",
+    "Description": "ChromiumLinux light desktop style with rounded panels and soft blue surfaces",
+    "Id": "chromiumlinux",
+    "Version": "1.0.0",
+    "Category": "Plasma Theme",
+    "EnabledByDefault": true,
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-API": "6.0"
+}
