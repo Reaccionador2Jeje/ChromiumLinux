@@ -7,7 +7,7 @@ if [[ "$EUID" -ne 0 ]]; then echo "Run with sudo: sudo bash scripts/install-desk
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   plasma-workspace plasma-desktop plasma-nm systemsettings dolphin konsole ark \
-  chromium kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
+  chromium plasma-discover kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
   papirus-icon-theme breeze-gtk-theme qdbus-qt6 plasma5support
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
