@@ -1,4 +1,3 @@
-# ChromiumLinux GRUB EFI theme for Debian Installer.
 title-color: "#f4f8ff"
 title-text: "CHROMIUMLINUX"
 title-font: "Sans Regular 20"
