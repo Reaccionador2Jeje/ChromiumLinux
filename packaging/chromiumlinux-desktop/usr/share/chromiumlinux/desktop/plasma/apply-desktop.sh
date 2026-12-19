@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-THEME="$(cd -- "$ROOT/../theme" && pwd)"
+THEME="$ROOT/theme"
 if [[ "$EUID" -eq 0 ]]; then
   echo "Run this script as your desktop user, not with sudo." >&2
   exit 1
