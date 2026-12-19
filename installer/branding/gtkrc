@@ -1,0 +1,35 @@
+# ChromiumLinux GTK 2 theme overlay for Debian Installer.
+# Kept deliberately engine-free so it works with the GTK stack in the d-i initrd.
+
+gtk_color_scheme = "base_color:#111923\ntext_color:#edf4ff\nbg_color:#1b2736\nfg_color:#edf4ff\nselected_bg_color:#3979d7\nselected_fg_color:#ffffff\ntooltip_bg_color:#101927\ntooltip_fg_color:#ffffff"
+
+style "chromiumlinux-default" {
+    bg[NORMAL]      = "#1b2736"
+    bg[ACTIVE]      = "#142131"
+    bg[PRELIGHT]    = "#263b54"
+    bg[SELECTED]    = "#3979d7"
+    bg[INSENSITIVE] = "#202b39"
+
+    fg[NORMAL]      = "#edf4ff"
+    fg[ACTIVE]      = "#ffffff"
+    fg[PRELIGHT]    = "#ffffff"
+    fg[SELECTED]    = "#ffffff"
+    fg[INSENSITIVE] = "#91a4bc"
+
+    base[NORMAL]      = "#111923"
+    base[ACTIVE]      = "#17283d"
+    base[PRELIGHT]    = "#1c3555"
+    base[SELECTED]    = "#3979d7"
+    base[INSENSITIVE] = "#202b39"
+
+    text[NORMAL]      = "#edf4ff"
+    text[ACTIVE]      = "#ffffff"
+    text[PRELIGHT]    = "#ffffff"
+    text[SELECTED]    = "#ffffff"
+    text[INSENSITIVE] = "#91a4bc"
+
+    xthickness = 2
+    ythickness = 2
+}
+
+widget_class "*" style "chromiumlinux-default"
