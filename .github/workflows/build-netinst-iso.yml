@@ -1,0 +1,111 @@
+name: Build ChromiumLinux Netinst ISO
+
+on:
+  push:
+    branches: [desktop-and-installer]
+    paths:
+      - "installer/netinst/**"
+      - "packaging/chromiumlinux-desktop/**"
+      - ".github/workflows/build-netinst-iso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chromiumlinux-netinst-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ChromiumLinux 13 Netinst amd64
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    steps:
+      - name: Install Git and build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates dpkg-dev
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare release metadata
+        id: release_meta
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          tag="nightly-netinst-$(date -u +%Y%m%d)-run-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=ChromiumLinux 13 Netinst ($tag)" >> "$GITHUB_OUTPUT"
+
+      - name: Build ChromiumLinux desktop package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          root=packaging/chromiumlinux-desktop
+          chmod 0755 "$root/DEBIAN/postinst"
+          chmod 0755 "$root/usr/bin/chromiumlinux-launcher"
+          chmod 0755 "$root/usr/bin/chromiumlinux-updater"
+          chmod 0755 "$root/usr/lib/chromiumlinux/chromiumlinux-updater-backend"
+          mkdir -p dist
+          dpkg-deb --build --root-owner-group "$root" dist/chromiumlinux-desktop.deb
+          dpkg-deb --info dist/chromiumlinux-desktop.deb >/dev/null
+
+      - name: Validate Netinst configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s installer/netinst/build-netinst.sh
+          test -s installer/netinst/live-build/config/package-lists/chromiumlinux-netinst.list.chroot
+          test -s installer/netinst/live-build/config/hooks/normal/9990-chromiumlinux-netinst.hook.chroot
+          test -s installer/netinst/live-build/config/includes.chroot/usr/share/chromiumlinux-netinst/calamares/settings.conf
+          test -s installer/netinst/live-build/config/includes.chroot/usr/share/chromiumlinux-netinst/calamares/netbootstrap.conf
+          test -s installer/netinst/live-build/config/includes.chroot/usr/share/chromiumlinux-netinst/netbootstrap
+          grep -qx 'debootstrap' installer/netinst/live-build/config/package-lists/chromiumlinux-netinst.list.chroot
+          grep -qx 'calamares' installer/netinst/live-build/config/package-lists/chromiumlinux-netinst.list.chroot
+          ! grep -R -E 'simple-cdd|debian-cd|rootskel-gtk|DI_WWW_HOME' installer/netinst
+          bash -n installer/netinst/build-netinst.sh
+          bash -n installer/netinst/live-build/config/includes.chroot/usr/share/chromiumlinux-netinst/netbootstrap
+          sh -n installer/netinst/live-build/config/hooks/normal/9990-chromiumlinux-netinst.hook.chroot
+
+      - name: Build ChromiumLinux Netinst ISO
+        shell: bash
+        env:
+          CHROMIUMLINUX_DESKTOP_DEB_URL: https://github.com/Reaccionador2Jeje/ChromiumLinux/releases/download/${{ steps.release_meta.outputs.tag }}/chromiumlinux-desktop.deb
+        run: |
+          chmod +x installer/netinst/build-netinst.sh
+          ./installer/netinst/build-netinst.sh
+
+      - name: Validate ISO and checksum
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s dist/chromiumlinux-13-amd64-netinst.iso
+          test -s dist/chromiumlinux-13-amd64-netinst.iso.sha256
+          (cd dist && sha256sum --check chromiumlinux-13-amd64-netinst.iso.sha256)
+
+      - name: Upload Netinst artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromiumlinux-13-amd64-netinst
+          path: |
+            dist/chromiumlinux-13-amd64-netinst.iso
+            dist/chromiumlinux-13-amd64-netinst.iso.sha256
+            dist/chromiumlinux-desktop.deb
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish Netinst release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: ${{ steps.release_meta.outputs.name }}
+          prerelease: true
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/chromiumlinux-13-amd64-netinst.iso
+            dist/chromiumlinux-13-amd64-netinst.iso.sha256
+            dist/chromiumlinux-desktop.deb
