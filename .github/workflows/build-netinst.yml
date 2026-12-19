@@ -1,6 +1,15 @@
 name: Build ChromiumLinux Debian netinst ISO
 
 on:
+  push:
+    branches: [desktop-and-installer]
+    paths:
+      - "installer/**"
+      - ".github/workflows/build-netinst.yml"
+      - "packaging/chromiumlinux-desktop/**"
+      - "desktop/**"
+      - "theme/**"
+      - "plasma/**"
   workflow_dispatch:
     inputs:
       upload_artifact:
