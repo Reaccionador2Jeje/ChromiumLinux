@@ -49,10 +49,13 @@ shelfPanel.floating = true;
 
 shelfPanel.addWidget('org.kde.plasma.kickoff');
 shelfPanel.addWidget('org.kde.plasma.panelspacer');
-var taskManager = shelfPanel.addWidget('org.kde.plasma.taskmanager');
+var taskManager = shelfPanel.addWidget('org.kde.plasma.icontasks');
+taskManager.currentConfigGroup = ['General'];
 taskManager.writeConfig('launchers',
   'applications:chromium.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop');
 taskManager.writeConfig('showOnlyCurrentScreen', false);
+taskManager.writeConfig('separateLaunchers', true);
+taskManager.reloadConfig();
 shelfPanel.addWidget('org.kde.plasma.panelspacer');
 shelfPanel.addWidget('org.kde.plasma.systemtray');
 shelfPanel.addWidget('org.kde.plasma.digitalclock');
