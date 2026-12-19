@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ "$EUID" -ne 0 ]]; then echo "Run with sudo: sudo bash scripts/install-desktop.sh"; exit 1; fi
+. /etc/os-release
+[[ "$ID" == debian && "${VERSION_CODENAME:-}" == trixie ]] || { echo "ChromiumLinux targets Debian 13 Trixie."; exit 1; }
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  plasma-workspace plasma-desktop plasma-nm systemsettings dolphin konsole ark \
+  chromium kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
+  papirus-icon-theme breeze-gtk-theme qdbus-qt6
+install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
+install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
+echo "Packages and launcher installed. Log in to Plasma, then run: bash scripts/apply-desktop.sh"
