@@ -2,7 +2,6 @@
 set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/dist"
-ARCH="${ARCH:-amd64}"
 
 if [[ "$EUID" -ne 0 ]]; then
   echo "Run as root in a Debian 13 build environment: sudo bash installer/build-iso.sh" >&2
@@ -11,6 +10,7 @@ fi
 . /etc/os-release
 [[ "$ID" == debian ]] || { echo "Build host must be Debian." >&2; exit 1; }
 [[ "$VERSION_CODENAME" == trixie ]] || { echo "Use Debian 13 Trixie as the build host." >&2; exit 1; }
+[[ "$(dpkg --print-architecture)" == amd64 ]] || { echo "The first builder target is amd64." >&2; exit 1; }
 
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev
