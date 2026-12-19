@@ -45,6 +45,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Validate Debian package maintainer scripts
+        run: |
+          test -s packaging/chromiumlinux-desktop/DEBIAN/control
+          test -s packaging/chromiumlinux-desktop/DEBIAN/postinst
+
       - name: Build netinst ISO
         run: |
           chmod +x installer/build-iso.sh
