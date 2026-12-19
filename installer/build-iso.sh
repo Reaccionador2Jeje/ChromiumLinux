@@ -90,7 +90,11 @@ DISABLE_UEFI_32="1"
 CONF
 
 cd "$WORK"
-if ! build-simple-cdd --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
+# Simple-CDD performs signature checks and mirror downloads after initializing GPG.
+# --debug makes those stages visible in Actions instead of leaving only GPG's
+# harmless first-run trustdb message on screen.
+echo "Starting Simple-CDD (GPG trustdb initialization is expected on first run)..."
+if ! timeout --signal=TERM --kill-after=60s 90m build-simple-cdd --debug --logfile "$WORK/simple-cdd.log" --force-root --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
   --local-packages "$WORK/local-packages" \
   --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg; then
   build_log="$WORK/tmp/log/build-debian-cd"
