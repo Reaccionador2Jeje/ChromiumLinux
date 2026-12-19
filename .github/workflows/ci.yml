@@ -33,7 +33,8 @@ jobs:
             while IFS= read -r -d '' file; do
               bash -n "$file"
             done
-          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh
+          bash -n desktop/launcher/chromiumlinux-updater
+          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh desktop/launcher/chromiumlinux-updater
 
       - name: Validate GTK launcher
         run: |
@@ -49,12 +50,15 @@ jobs:
         run: |
           desktop-file-validate desktop/launcher/chromiumlinux-launcher.desktop
           desktop-file-validate desktop/launcher/chromium-desktop.desktop
+          desktop-file-validate desktop/launcher/chromiumlinux-updater.desktop
+          desktop-file-validate packaging/chromiumlinux-desktop/usr/share/applications/chromiumlinux-updater.desktop
           desktop-file-validate packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop
 
       - name: Validate Debian package metadata
         run: |
           test -s packaging/chromiumlinux-desktop/DEBIAN/control
           chmod 0755 packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-launcher
+          chmod 0755 packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-updater
           dpkg-deb --build --root-owner-group packaging/chromiumlinux-desktop "$RUNNER_TEMP/chromiumlinux-desktop.deb"
           dpkg-deb --info "$RUNNER_TEMP/chromiumlinux-desktop.deb"
 
@@ -73,4 +77,6 @@ jobs:
           test -s packaging/chromiumlinux-desktop/usr/share/chromiumlinux/theme/icons/ChromiumLinux/index.theme
           test -s packaging/chromiumlinux-desktop/usr/share/applications/chromiumlinux-launcher.desktop
           test -s packaging/chromiumlinux-desktop/usr/share/applications/chromium-desktop.desktop
+          test -s packaging/chromiumlinux-desktop/usr/share/applications/chromiumlinux-updater.desktop
+          test -x packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-updater
           test -s installer/simple-cdd/profiles/chromiumlinux.packages
