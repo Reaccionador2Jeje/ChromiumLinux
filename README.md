@@ -41,7 +41,7 @@ sudo bash installer/build-iso.sh
 ```
 
 The ISO is a Debian Installer network image, not a preinstalled live system.
-It is expected to be hundreds of megabytes rather than a few megabytes:
+The build rejects images smaller than 100 MiB or at least 1 GiB; the target is a hundreds-of-megabytes netinst image, not a multi-gigabyte live system:
 the installer downloads KDE, Chromium, and dependencies from Debian mirrors.
 Partitioning remains interactive; review the disk selection and confirmation
 screens carefully before installing.
