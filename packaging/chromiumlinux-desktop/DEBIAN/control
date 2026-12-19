@@ -4,7 +4,7 @@ Section: metapackages
 Priority: optional
 Architecture: all
 Maintainer: ChromiumLinux contributors
-Depends: chromium, plasma-discover, kdialog, plasma-workspace, plasma-desktop, breeze-cursor-theme, qdbus-qt6, xdg-utils, python3, python3-gi, gir1.2-gtk-3.0, desktop-file-utils
+Depends: chromium, plasma-discover, kdialog, policykit-1, plasma-workspace, plasma-desktop, breeze-cursor-theme, qdbus-qt6, xdg-utils, python3, python3-gi, gir1.2-gtk-3.0, desktop-file-utils
 Description: ChromiumLinux desktop integration
  ChromeOS-inspired KDE Plasma taskbar with native pinned application launchers,
- ChromiumLinux color scheme, icon theme, and desktop apply utility.
+ ChromiumLinux color scheme, icon theme, desktop apply utility, and graphical updater.
