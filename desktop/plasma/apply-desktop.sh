@@ -10,6 +10,12 @@ fi
 for cmd in plasma-apply-colorscheme kbuildsycoca6 qdbus6 xdg-settings; do
   command -v "$cmd" >/dev/null || { echo "Missing command: $cmd" >&2; exit 1; }
 done
+PLASMA5SUPPORT_PACKAGE="qml6-module-org-kde-plasma-plasma5support"
+if ! dpkg-query -W -f='${Status}' "$PLASMA5SUPPORT_PACKAGE" 2>/dev/null | grep -q "install ok installed"; then
+  echo "Installing the QML compatibility module required by ChromiumLinux Shelf..."
+  sudo apt-get update
+  sudo apt-get install -y "$PLASMA5SUPPORT_PACKAGE"
+fi
 mkdir -p "$HOME/.local/share/color-schemes" "$HOME/.local/share/icons" \
   "$HOME/.local/share/plasma/plasmoids" "$HOME/.local/share/wallpapers/ChromiumLinux"
 install -m 0644 "$THEME/ChromiumLinux.colors" "$HOME/.local/share/color-schemes/ChromiumLinux.colors"
