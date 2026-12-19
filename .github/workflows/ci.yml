@@ -33,7 +33,7 @@ jobs:
             while IFS= read -r -d '' file; do
               bash -n "$file"
             done
-          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh
+          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh installer/branding/*.sh
 
       - name: Validate GTK launcher
         run: |
