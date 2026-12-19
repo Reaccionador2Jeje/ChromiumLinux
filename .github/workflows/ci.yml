@@ -34,7 +34,7 @@ jobs:
               bash -n "$file"
             done
           bash -n desktop/launcher/chromiumlinux-updater packaging/chromiumlinux-desktop/usr/lib/chromiumlinux/chromiumlinux-updater-backend
-          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh desktop/launcher/chromiumlinux-updater
+          shellcheck -S warning scripts/*.sh desktop/plasma/*.sh installer/*.sh desktop/launcher/chromiumlinux-updater packaging/chromiumlinux-desktop/usr/lib/chromiumlinux/chromiumlinux-updater-backend packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-updater
 
       - name: Validate GTK launcher
         run: |
