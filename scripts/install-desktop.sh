@@ -15,12 +15,14 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   plasma-workspace plasma-desktop plasma-nm systemsettings dolphin konsole ark \
   chromium plasma-discover kdialog xdg-desktop-portal-kde fonts-noto fonts-noto-color-emoji \
   papirus-icon-theme breeze-gtk-theme breeze-cursor-theme qdbus-qt6 xdg-utils \
-  python3-gi gir1.2-gtk-3.0 desktop-file-utils
+  python3-gi gir1.2-gtk-3.0 desktop-file-utils policykit-1
 install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" /usr/bin/chromiumlinux-launcher
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" /usr/share/applications/chromiumlinux-launcher.desktop
 install -Dm0644 "$ROOT/desktop/launcher/chromium-desktop.desktop" /usr/share/applications/chromium-desktop.desktop
+install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-updater" /usr/bin/chromiumlinux-updater
+install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-updater.desktop" /usr/share/applications/chromiumlinux-updater.desktop
 install -Dm0644 "$ROOT/packaging/chromiumlinux-desktop/etc/xdg/autostart/chromiumlinux-desktop.desktop" /etc/xdg/autostart/chromiumlinux-desktop.desktop
-desktop-file-validate /usr/share/applications/chromiumlinux-launcher.desktop /usr/share/applications/chromium-desktop.desktop
+desktop-file-validate /usr/share/applications/chromiumlinux-launcher.desktop /usr/share/applications/chromium-desktop.desktop /usr/share/applications/chromiumlinux-updater.desktop
 update-desktop-database /usr/share/applications
 echo "ChromiumLinux Desktop installed without the Plasma5Support compatibility module."
 echo "As your normal desktop user, run: bash scripts/apply-desktop.sh"
