@@ -18,7 +18,7 @@ Types: deb-src
 URIs: https://deb.debian.org/debian
 Suites: trixie
 Components: main
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 SRC
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev debhelper devscripts fakeroot librsvg2-bin imagemagick
