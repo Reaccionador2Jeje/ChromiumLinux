@@ -59,11 +59,12 @@ for (var p = oldPanels.length - 1; p >= 0; p--) {
 
 var shelfPanel = new Panel;
 shelfPanel.location = 'bottom';
-shelfPanel.height = 64;
+shelfPanel.height = 72;
 shelfPanel.lengthMode = 'fill';
 shelfPanel.floating = true;
 
 var appMenu = shelfPanel.addWidget('org.kde.plasma.kickoff');
+appMenu.currentConfigGroup = ['General'];
 appMenu.writeConfig('icon', 'chromiumlinux');
 shelfPanel.addWidget('org.kde.plasma.panelspacer');
 var taskManager = shelfPanel.addWidget('org.kde.plasma.icontasks');
