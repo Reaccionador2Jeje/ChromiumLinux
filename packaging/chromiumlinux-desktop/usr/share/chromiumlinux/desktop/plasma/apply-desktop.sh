@@ -11,7 +11,7 @@ for cmd in plasma-apply-colorscheme lookandfeeltool kbuildsycoca6 qdbus6 xdg-set
 done
 
 mkdir -p "$HOME/.local/share/color-schemes" "$HOME/.local/share/icons" \
-  "$HOME/.local/share/wallpapers/ChromiumLinux"
+  "$HOME/.local/share/wallpapers/ChromiumLinux" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
 # Remove the obsolete custom applet from earlier builds; the native Plasma taskbar replaces it.
 rm -rf "$HOME/.local/share/plasma/plasmoids/org.chromiumlinux.shelf"
 install -m 0644 "$THEME/ChromiumLinux.colors" "$HOME/.local/share/color-schemes/ChromiumLinux.colors"
@@ -23,6 +23,17 @@ lookandfeeltool -a org.kde.breeze.desktop
 plasma-apply-colorscheme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group Icons --key Theme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
+kwriteconfig6 --file kdeglobals --group General --key font "Noto Sans,10,-1,5,50,0,0,0,0,0"
+kwriteconfig6 --file kdeglobals --group General --key fixed "Noto Sans Mono,10,-1,5,50,0,0,0,0,0"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme Breeze
+kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme breeze_cursors
+for gtkconf in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+  kwriteconfig6 --file "$gtkconf" --group Settings --key gtk-theme-name Breeze
+  kwriteconfig6 --file "$gtkconf" --group Settings --key gtk-icon-theme-name ChromiumLinux
+  kwriteconfig6 --file "$gtkconf" --group Settings --key gtk-font-name "Noto Sans 10"
+  kwriteconfig6 --file "$gtkconf" --group Settings --key gtk-cursor-theme-name breeze_cursors
+done
 kbuildsycoca6 --noincremental
 xdg-settings set default-web-browser chromium.desktop || true
 
@@ -49,7 +60,8 @@ shelfPanel.height = 64;
 shelfPanel.lengthMode = 'fill';
 shelfPanel.floating = true;
 
-shelfPanel.addWidget('org.kde.plasma.kickoff');
+var appMenu = shelfPanel.addWidget('org.kde.plasma.kickoff');
+appMenu.writeConfig('icon', 'chromiumlinux');
 shelfPanel.addWidget('org.kde.plasma.panelspacer');
 var taskManager = shelfPanel.addWidget('org.kde.plasma.icontasks');
 taskManager.currentConfigGroup = ['General'];
@@ -62,7 +74,7 @@ shelfPanel.addWidget('org.kde.plasma.panelspacer');
 shelfPanel.addWidget('org.kde.plasma.systemtray');
 shelfPanel.addWidget('org.kde.plasma.digitalclock');
 "
-echo "ChromiumLinux icon theme enabled."
-echo "ChromiumLinux Desktop V4 applied: native task manager with pinned core apps."
+echo "ChromiumLinux icon theme and GTK/KWin visual settings enabled."
+echo "ChromiumLinux Desktop V5 applied: unified icons, fonts, window decoration and native taskbar."
 echo "Right-click an app icon in the panel and choose 'Keep in Task Manager' to pin it."
 echo "Log out and back in if Plasma does not refresh the panel."
