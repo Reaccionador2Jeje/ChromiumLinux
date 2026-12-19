@@ -30,35 +30,29 @@ for (var i = 0; i < allDesktops.length; i++) {
   d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
   d.writeConfig('Image', '$WALLPAPER_URI');
 }
-var allPanels = panels();
-var bottom = null;
-for (var p = 0; p < allPanels.length; p++) {
-  if (allPanels[p].location === 'bottom') { bottom = allPanels[p]; break; }
+
+// Rebuild the panel layout from scratch. Keeping Debian's original panel was
+// the cause of the duplicated bottom bars on freshly installed desktops.
+var oldPanels = panels();
+for (var p = oldPanels.length - 1; p >= 0; p--) {
+  oldPanels[p].remove();
 }
-if (bottom === null) {
-  bottom = new Panel;
-  bottom.location = 'bottom';
-  bottom.height = 58;
-  bottom.lengthMode = 'fit';
-}
-function hasWidget(panel, widgetId) {
-  var items = panel.widgets();
-  for (var i = 0; i < items.length; i++) {
-    if (items[i].type === widgetId) return true;
-  }
-  return false;
-}
-var wanted = [
-  'org.kde.plasma.kickoff',
-  'org.chromiumlinux.shelf',
-  'org.kde.plasma.taskmanager',
-  'org.kde.plasma.systemtray',
-  'org.kde.plasma.digitalclock'
-];
-for (var w = 0; w < wanted.length; w++) {
-  if (!hasWidget(bottom, wanted[w])) bottom.addWidget(wanted[w]);
-}
+
+var shelfPanel = new Panel;
+shelfPanel.location = 'bottom';
+shelfPanel.height = 64;
+shelfPanel.lengthMode = 'fill';
+shelfPanel.floating = true;
+
+// ChromeOS-inspired layout: app menu at the left, centered app shelf,
+// and status/clock widgets at the right. Do not add a second task manager.
+shelfPanel.addWidget('org.kde.plasma.kickoff');
+shelfPanel.addWidget('org.kde.plasma.panelspacer');
+shelfPanel.addWidget('org.chromiumlinux.shelf');
+shelfPanel.addWidget('org.kde.plasma.panelspacer');
+shelfPanel.addWidget('org.kde.plasma.systemtray');
+shelfPanel.addWidget('org.kde.plasma.digitalclock');
 "
-echo "ChromiumLinux Desktop V2 applied."
-echo "KDE Kickoff and System Tray provide the real app menu and quick settings."
+echo "ChromiumLinux Desktop V2 applied: one rebuilt ChromeOS-inspired panel."
+echo "The previous Plasma panels were removed to prevent duplicate bars."
 echo "Log out and back in if Plasma does not refresh the panel."
