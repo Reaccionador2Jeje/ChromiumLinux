@@ -12,6 +12,8 @@ done
 
 mkdir -p "$HOME/.local/share/color-schemes" "$HOME/.local/share/icons" \
   "$HOME/.local/share/wallpapers/ChromiumLinux"
+# Remove the obsolete custom applet from earlier builds; the native Plasma taskbar replaces it.
+rm -rf "$HOME/.local/share/plasma/plasmoids/org.chromiumlinux.shelf"
 install -m 0644 "$THEME/ChromiumLinux.colors" "$HOME/.local/share/color-schemes/ChromiumLinux.colors"
 rm -rf "$HOME/.local/share/icons/ChromiumLinux"
 cp -a "$THEME/icons/ChromiumLinux" "$HOME/.local/share/icons/"
