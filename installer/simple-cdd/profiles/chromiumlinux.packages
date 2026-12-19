@@ -1,5 +1,8 @@
 xserver-xorg
 sddm
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
 network-manager
 plasma-desktop
 plasma-workspace
