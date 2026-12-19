@@ -1,14 +1,27 @@
 #!/bin/sh
 set -eu
 
-# The Debian settings package supplies a known-good Calamares module sequence.
-# ChromiumLinux replaces its branding and keeps the module configuration.
-if [ -f /etc/calamares/settings.conf ]; then
-    sed -i 's/^branding:[[:space:]]*debian$/branding: chromiumlinux/' /etc/calamares/settings.conf
-    sed -i 's/Debian/ChromiumLinux/g; s/debian/ChromiumLinux/g' /etc/calamares/branding/chromiumlinux/branding.desc 2>/dev/null || true
+# Install the ChromiumLinux desktop package into the live filesystem.
+if [ -f /tmp/chromiumlinux-desktop.deb ]; then
+    apt-get install -y /tmp/chromiumlinux-desktop.deb
+    rm -f /tmp/chromiumlinux-desktop.deb
 fi
 
-# Ensure the live session starts on the ChromiumLinux Plasma desktop.
+# Use Debian's packaged Calamares modules and EFI helper integration, but
+# replace every visible installer identity and its top-level module sequence.
+install -d -m 0755 /etc/calamares/branding/chromiumlinux
+install -m 0644 /usr/share/chromiumlinux/installer/calamares/branding.desc \
+    /etc/calamares/branding/chromiumlinux/branding.desc
+install -m 0644 /usr/share/chromiumlinux/installer/calamares/chromiumlinux-installer-banner.svg \
+    /etc/calamares/branding/chromiumlinux/chromiumlinux-installer-banner.svg
+install -m 0644 /usr/share/chromiumlinux/installer/calamares/settings.conf \
+    /etc/calamares/settings.conf
+rm -rf /etc/calamares/branding/debian
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /usr/share/applications/calamares-install-debian.desktop
+rm -f /usr/bin/calamares-install-debian /usr/share/pixmaps/install-debian.png
+
+# ChromiumLinux live session: dedicated user, Plasma autologin and installer icon.
 install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/10-chromiumlinux-live.conf <<'CONF'
 [Autologin]
@@ -17,7 +30,6 @@ Session=plasma.desktop
 Relogin=false
 CONF
 
-# Put a clearly branded installer launcher on the live user's desktop.
 install -d -m 0755 /etc/skel/Desktop
 cat > /etc/skel/Desktop/Install-ChromiumLinux.desktop <<'DESKTOP'
 [Desktop Entry]
@@ -31,3 +43,6 @@ Categories=System;
 StartupNotify=true
 DESKTOP
 chmod 0755 /etc/skel/Desktop/Install-ChromiumLinux.desktop
+
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ChromiumLinux 13"/' /etc/os-release
+printf '%s\n' 'ChromiumLinux 13 Live' > /etc/issue
