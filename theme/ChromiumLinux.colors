@@ -4,46 +4,46 @@ ColorScheme=ChromiumLinux
 shadeSortColumn=true
 
 [Colors:Window]
-BackgroundNormal=24,28,36
-BackgroundAlternate=31,37,48
-ForegroundNormal=235,240,248
-ForegroundInactive=155,166,184
-ForegroundActive=255,255,255
-DecorationFocus=76,145,255
-DecorationHover=105,170,255
+BackgroundNormal=248,250,253
+BackgroundAlternate=240,244,249
+ForegroundNormal=32,43,58
+ForegroundInactive=103,116,134
+ForegroundActive=20,37,58
+DecorationFocus=26,115,232
+DecorationHover=66,133,244
 
 [Colors:View]
-BackgroundNormal=19,23,30
-BackgroundAlternate=27,33,43
-ForegroundNormal=235,240,248
-ForegroundInactive=150,161,179
-ForegroundActive=255,255,255
-DecorationFocus=76,145,255
-DecorationHover=105,170,255
+BackgroundNormal=255,255,255
+BackgroundAlternate=245,248,252
+ForegroundNormal=32,43,58
+ForegroundInactive=105,117,133
+ForegroundActive=20,37,58
+DecorationFocus=26,115,232
+DecorationHover=66,133,244
 
 [Colors:Button]
-BackgroundNormal=39,47,60
-BackgroundAlternate=48,58,73
-ForegroundNormal=235,240,248
-ForegroundInactive=155,166,184
-ForegroundActive=255,255,255
-DecorationFocus=76,145,255
-DecorationHover=105,170,255
+BackgroundNormal=238,243,249
+BackgroundAlternate=226,234,244
+ForegroundNormal=32,43,58
+ForegroundInactive=110,122,138
+ForegroundActive=20,37,58
+DecorationFocus=26,115,232
+DecorationHover=66,133,244
 
 [Colors:Selection]
-BackgroundNormal=57,119,220
-BackgroundAlternate=43,98,190
+BackgroundNormal=26,115,232
+BackgroundAlternate=21,101,192
 ForegroundNormal=255,255,255
-ForegroundInactive=225,235,255
+ForegroundInactive=235,243,255
 ForegroundActive=255,255,255
 
 [Colors:Tooltip]
-BackgroundNormal=31,37,48
-ForegroundNormal=245,247,250
-ForegroundInactive=175,185,200
+BackgroundNormal=255,255,255
+ForegroundNormal=32,43,58
+ForegroundInactive=103,116,134
 
 [Colors:Complementary]
-BackgroundNormal=17,21,28
-ForegroundNormal=235,240,248
-DecorationFocus=76,145,255
-DecorationHover=105,170,255
+BackgroundNormal=32,43,58
+ForegroundNormal=248,250,253
+DecorationFocus=66,133,244
+DecorationHover=138,180,248
