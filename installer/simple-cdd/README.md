@@ -16,3 +16,11 @@ ChromiumLinux Shelf, launcher, color scheme, icon theme, and wallpaper.
 The ISO builder creates the local `chromiumlinux-desktop` Debian package and
 passes it to Simple-CDD as a local package. The profile's `.packages` list
 therefore includes that package alongside Debian packages.
+
+## ISO size policy
+
+The builder rejects an output below 100 MiB or at/above 1 GiB. The intended
+release is a hundreds-of-megabytes network installer. KDE Plasma and Chromium
+are installed from the configured Debian mirror during installation; the ISO
+must not be described as a full offline desktop image. The first successful
+build must be inspected to confirm the actual size and package contents.
