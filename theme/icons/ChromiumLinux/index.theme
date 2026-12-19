@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=ChromiumLinux
+Comment=ChromiumLinux minimal desktop icon theme
+Inherits=breeze,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size= scalable
+Context=Applications
+Type=Scalable
+MinSize=16
+MaxSize=256
