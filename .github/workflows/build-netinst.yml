@@ -1,4 +1,4 @@
-name: Build ChromiumLinux Debian netinst ISO
+name: Build ChromiumLinux Live ISO
 
 on:
   push:
@@ -18,7 +18,7 @@ on:
         default: ""
         required: false
       prerelease:
-        description: "Mark the release as a prerelease (recommended for nightly builds)."
+        description: "Mark the release as a prerelease."
         type: boolean
         default: true
         required: true
@@ -27,12 +27,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: chromiumlinux-netinst
+  group: chromiumlinux-live-iso
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build and publish Debian 13 amd64 netinst
+    name: Build ChromiumLinux 13 Live amd64
     runs-on: ubuntu-24.04
     container:
       image: debian:trixie
@@ -45,39 +45,37 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate Debian package maintainer scripts
+      - name: Validate Live and Calamares configuration
+        shell: bash
         run: |
-          test -s packaging/chromiumlinux-desktop/DEBIAN/control
-          test -s packaging/chromiumlinux-desktop/DEBIAN/postinst
+          set -Eeuo pipefail
+          test -s installer/build-iso.sh
+          test -s installer/live-build/config/package-lists/chromiumlinux.list.chroot
+          test -s installer/live-build/config/hooks/normal/9990-chromiumlinux-installer.hook.chroot
+          test -s installer/live-build/config/includes.chroot/usr/share/chromiumlinux/installer/calamares/branding.desc
+          test -s installer/live-build/config/includes.chroot/usr/share/chromiumlinux/installer/calamares/chromiumlinux-installer-banner.svg
+          grep -qx 'calamares' installer/live-build/config/package-lists/chromiumlinux.list.chroot
+          ! grep -R -E 'simple-cdd|debian-cd|rootskel-gtk|DI_WWW_HOME' installer/build-iso.sh installer/live-build
+          bash -n installer/build-iso.sh
+          sh -n installer/live-build/config/hooks/normal/9990-chromiumlinux-installer.hook.chroot
 
-      - name: Build netinst ISO
+      - name: Build ChromiumLinux Live ISO
         run: |
           chmod +x installer/build-iso.sh
           ./installer/build-iso.sh
 
-      - name: Validate generated images and checksums
+      - name: Validate generated image and checksum
         shell: bash
         run: |
           set -Eeuo pipefail
-          shopt -s nullglob
-          isos=(dist/*.iso)
-          checksums=(dist/*.sha256)
-          (("${#isos[@]}" > 0)) || { echo "No ISO was generated." >&2; exit 1; }
-          (("${#checksums[@]}" > 0)) || { echo "No SHA256 file was generated." >&2; exit 1; }
-          for iso in "${isos[@]}"; do
-            bytes="$(stat -c '%s' "$iso")"
-            mib="$((bytes / 1024 / 1024))"
-            echo "$iso: $mib MiB"
-            (( bytes >= 100 * 1024 * 1024 && bytes < 1024 * 1024 * 1024 ))
-          done
-          for checksum in "${checksums[@]}"; do
-            (cd dist && sha256sum --check "$(basename "$checksum")")
-          done
+          test -s dist/chromiumlinux-13-amd64-live.iso
+          test -s dist/chromiumlinux-13-amd64-live.iso.sha256
+          (cd dist && sha256sum --check chromiumlinux-13-amd64-live.iso.sha256)
 
       - name: Upload ISO build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: chromiumlinux-debian13-amd64-netinst
+          name: chromiumlinux-13-amd64-live
           path: dist/*
           if-no-files-found: error
           retention-days: 14
@@ -103,7 +101,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
-          echo "name=ChromiumLinux 13 Netinst ($tag)" >> "$GITHUB_OUTPUT"
+          echo "name=ChromiumLinux 13 Live ($tag)" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
