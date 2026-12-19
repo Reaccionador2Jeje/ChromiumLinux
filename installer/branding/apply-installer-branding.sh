@@ -32,11 +32,12 @@ xorriso -osirrox on -indev "$ISO" \
 gzip -t "$WORK/original-initrd.gz"
 gzip -dc "$WORK/original-initrd.gz" > "$UNPACKED"
 
-echo "[ChromiumLinux] Rendering the 800x75 installer banner..."
+echo "[ChromiumLinux] Installing the Debian 13 GTK banner assets..."
 install -d "$OVERLAY/usr/share/graphics"
-rsvg-convert --width=800 --height=75 \
-  --output="$OVERLAY/usr/share/graphics/logo_debian.png" \
-  "$ROOT/installer/branding/banner.svg"
+install -m 0644 "$ROOT/installer/branding/banner.svg" \
+  "$OVERLAY/usr/share/graphics/logo_debian_ceratopsian.svg"
+install -m 0644 "$ROOT/installer/branding/banner.svg" \
+  "$OVERLAY/usr/share/graphics/logo_debian_ceratopsian_dark.svg"
 
 echo "[ChromiumLinux] Applying GTK 2 installer colors..."
 install -D -m 0644 "$ROOT/installer/branding/gtkrc" \
