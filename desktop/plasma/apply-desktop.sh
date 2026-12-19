@@ -25,19 +25,42 @@ plasma-apply-colorscheme ChromiumLinux
 kbuildsycoca6 --noincremental
 xdg-settings set default-web-browser chromium.desktop || true
 
-qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-var current = panels();
-if (current.length === 0) {
-  var p = new Panel;
-  p.location = "bottom";
-  p.height = 52;
-  p.addWidget("org.chromiumlinux.shelf");
-  p.addWidget("org.kde.plasma.pager");
-  p.addWidget("org.kde.plasma.taskmanager");
-  p.addWidget("org.kde.plasma.systemtray");
-  p.addWidget("org.kde.plasma.digitalclock");
+WALLPAPER="$THEME/wallpaper.svg"
+WALLPAPER_URI="file://$WALLPAPER"
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+var allDesktops = desktops();
+for (var i = 0; i < allDesktops.length; i++) {
+  var d = allDesktops[i];
+  d.wallpaperPlugin = 'org.kde.image';
+  d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+  d.writeConfig('Image', '$WALLPAPER_URI');
 }
-'
+var allPanels = panels();
+var hasShelf = false;
+var bottom = null;
+for (var pIndex = 0; pIndex < allPanels.length; pIndex++) {
+  var panel = allPanels[pIndex];
+  if (panel.location === 'bottom' && bottom === null) bottom = panel;
+  var widgets = panel.widgets();
+  for (var wIndex = 0; wIndex < widgets.length; wIndex++) {
+    if (widgets[wIndex].type === 'org.chromiumlinux.shelf') hasShelf = true;
+  }
+}
+if (!hasShelf) {
+  if (bottom === null) {
+    bottom = new Panel;
+    bottom.location = 'bottom';
+    bottom.height = 54;
+    bottom.lengthMode = 'fit';
+    bottom.addWidget('org.chromiumlinux.shelf');
+    bottom.addWidget('org.kde.plasma.taskmanager');
+    bottom.addWidget('org.kde.plasma.systemtray');
+    bottom.addWidget('org.kde.plasma.digitalclock');
+  } else {
+    bottom.addWidget('org.chromiumlinux.shelf');
+  }
+}
+"
 
-echo "ChromiumLinux desktop theme and bottom shelf installed."
-echo "If Plasma does not load the new shelf immediately, log out and back in."
+echo "ChromiumLinux desktop theme, wallpaper, and bottom shelf installed."
+echo "Log out and back in if Plasma does not refresh the new applet."
