@@ -89,7 +89,7 @@ jobs:
             tag="$RELEASE_TAG_INPUT"
             prerelease="$PRERELEASE_INPUT"
           else
-            tag="nightly-$(date -u +%Y%m%d)-${GITHUB_SHA:0:7}"
+            tag="nightly-$(date -u +%Y%m%d)-run-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
             prerelease="true"
           fi
           if [[ ! "$tag" =~ ^[A-Za-z0-9._-]+$ ]]; then
