@@ -83,8 +83,7 @@ profiles="chromiumlinux"
 server="deb.debian.org"
 debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
-# Keep contrib available from the network mirror, but do not ask Debian-CD to
-# validate a contrib index on CD1 when no contrib package is included there.
+export CONTRIB=1
 export NONFREE=1
 export NONFREE_COMPONENTS="non-free-firmware"
 # Avoid generating optional DEP-11 metadata that Simple-CDD does not consume.
@@ -127,11 +126,16 @@ for image in "${images[@]}"; do
     exit 1
   fi
   # Verify the custom ISOLINUX splash made it into the generated media.
-  splash_listing="$(xorriso -indev "$image" -find / -name splash.png -print 2>&1)"
+  xorriso_status=0
+  splash_listing="$(xorriso -indev "$image" -find / -name splash.png -print 2>&1)" || xorriso_status=$?
   if ! grep -q "splash.png" <<<"$splash_listing"; then
-    echo "ERROR: custom installer splash is missing from the generated ISO." >&2
+    echo "ERROR: could not verify the custom installer splash in the generated ISO (xorriso status $xorriso_status)." >&2
     printf "%s\\n" "$splash_listing" >&2
     exit 1
+  fi
+  if (( xorriso_status != 0 )); then
+    echo "WARNING: xorriso returned status $xorriso_status while listing the ISO, but the installer splash was found." >&2
+    printf "%s\\n" "$splash_listing" >&2
   fi
   output_name="chromiumlinux-13-amd64-netinst.iso"
   cp -v "$image" "$OUT/$output_name"
