@@ -1,6 +1,6 @@
 # ChromiumLinux Debian Installer profile
 
-This is a Simple-CDD profile for a customized Debian Installer network image.
+This is a Simple-CDD profile for a customized Debian Installer network image. The ISO build then applies the ChromiumLinux GTK banner and color theme directly to the graphical installer's initrd.
 It downloads the selected desktop packages from Debian mirrors during
 installation instead of bundling a complete installed operating system.
 
