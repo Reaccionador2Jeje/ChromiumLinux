@@ -24,7 +24,8 @@ install -Dm0755 "$ROOT/desktop/launcher/chromiumlinux-launcher" "$WORK/pkgroot/u
 install -Dm0644 "$ROOT/desktop/launcher/chromiumlinux-launcher.desktop" "$WORK/pkgroot/usr/share/applications/chromiumlinux-launcher.desktop"
 install -Dm0755 "$ROOT/packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-apply-desktop" "$WORK/pkgroot/usr/bin/chromiumlinux-apply-desktop"
 chmod 0755 "$WORK/pkgroot/usr/share/chromiumlinux/desktop/plasma/apply-desktop.sh"
-dpkg-deb --build --root-owner-group "$WORK/pkgroot" "$WORK/chromiumlinux-desktop_0.1.0_all.deb"
+PACKAGE_VERSION="$(sed -n 's/^Version: //p' "$WORK/pkgroot/DEBIAN/control" | head -n1)"
+dpkg-deb --build --root-owner-group "$WORK/pkgroot" "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb"
 
 cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux"
@@ -35,7 +36,7 @@ CONF
 
 cd "$WORK"
 build-simple-cdd --conf simple-cdd.conf --dist trixie --profiles chromiumlinux \
-  --local-packages "$WORK/chromiumlinux-desktop_0.1.0_all.deb" \
+  --local-packages "$WORK/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb" \
   --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg
 
 shopt -s nullglob
@@ -45,8 +46,15 @@ if (("${#images[@]}" == 0)); then
   exit 1
 fi
 for image in "${images[@]}"; do
+  size_bytes="$(stat -c '%s' "$image")"
+  size_mib="$((size_bytes / 1024 / 1024))"
+  if (( size_bytes < 100 * 1024 * 1024 || size_bytes >= 1024 * 1024 * 1024 )); then
+    echo "ERROR: ${image##*/} is ${size_mib} MiB; expected a netinst image between 100 MiB and 1 GiB." >&2
+    exit 1
+  fi
   cp -v "$image" "$OUT/"
   sha256sum "$OUT/$(basename "$image")" > "$OUT/$(basename "$image").sha256"
 done
+echo "Netinst size check: all generated ISOs are between 100 MiB and 1 GiB."
 du -h "$OUT"/*.iso
 echo "Network installer image(s) are in $OUT"
