@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme chromiumlinux
+fi
+
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u
+fi
+
+if command -v update-grub >/dev/null 2>&1; then
+    update-grub
+fi
+
+exit 0
