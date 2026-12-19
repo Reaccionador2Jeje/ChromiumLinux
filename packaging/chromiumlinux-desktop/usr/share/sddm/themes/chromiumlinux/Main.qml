@@ -71,7 +71,6 @@ Rectangle {
                 placeholderText: "Usuario"
                 text: root.lastUser
                 selectByMouse: true
-                enabled: !sddm.isPassword
                 onAccepted: passwordField.forceActiveFocus()
             }
 
@@ -88,7 +87,7 @@ Rectangle {
                 Layout.fillWidth: true
                 model: sddm.sessions
                 textRole: "name"
-                currentIndex: Math.max(0, sddm.defaultSession ? 0 : root.selectedSession)
+                currentIndex: 0
                 visible: count > 1
             }
 
