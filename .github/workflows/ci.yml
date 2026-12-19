@@ -79,4 +79,7 @@ jobs:
           test -s packaging/chromiumlinux-desktop/usr/share/applications/chromium-desktop.desktop
           test -s packaging/chromiumlinux-desktop/usr/share/applications/chromiumlinux-updater.desktop
           test -x packaging/chromiumlinux-desktop/usr/bin/chromiumlinux-updater
+          test -s packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/Main.qml
+          test -s packaging/chromiumlinux-desktop/usr/share/sddm/themes/chromiumlinux/theme.conf
+          test -s packaging/chromiumlinux-desktop/etc/sddm.conf.d/10-chromiumlinux.conf
           test -s installer/simple-cdd/profiles/chromiumlinux.packages
