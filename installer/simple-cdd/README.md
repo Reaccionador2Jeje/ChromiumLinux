@@ -30,8 +30,9 @@ Selecting it installs the lightweight KDE Plasma desktop, Chromium, the
 ChromiumLinux Shelf, launcher, color scheme, icon theme, and wallpaper.
 
 The ISO builder creates the local `chromiumlinux-desktop` Debian package and
-passes it to Simple-CDD as a local package. The profile's `.packages` list
-therefore includes that package alongside Debian packages.
+passes it to Simple-CDD as a local package. The profile queues this small
+metapackage for installation; Debian Installer fetches its desktop dependencies
+from the configured network mirror instead of bundling the desktop on the ISO.
 
 ## ISO size policy
 

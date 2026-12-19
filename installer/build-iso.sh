@@ -36,6 +36,7 @@ profiles="chromiumlinux"
 server="deb.debian.org"
 debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
+profiles_udeb_dist="trixie"
 # Trixie no longer publishes i386 installer images; fetch the matching arch directly.
 DI_WWW_HOME="https://deb.debian.org/debian/dists/trixie/main/installer-%ARCH%/current/images"
 DISABLE_UEFI_32="1"
