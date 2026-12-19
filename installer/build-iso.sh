@@ -38,6 +38,7 @@ debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
 # Trixie no longer publishes i386 installer images; fetch the matching arch directly.
 DI_WWW_HOME="https://deb.debian.org/debian/dists/trixie/main/installer-%ARCH%/current/images"
+DISABLE_UEFI_32="1"
 CONF
 
 cd "$WORK"
