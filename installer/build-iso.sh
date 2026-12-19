@@ -14,6 +14,10 @@ fi
 
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y distro-info-data simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev librsvg2-bin imagemagick
+build_tool=/usr/share/simple-cdd/tools/build/debian-cd
+grep -Fq 'CHECK_MIRROR="$TDIR/$CODENAME/CD1/pool"' "$build_tool"
+sed -i 's|CHECK_MIRROR="$TDIR/$CODENAME/CD1/pool"|CHECK_MIRROR="$MIRROR"|' "$build_tool"
+grep -Fq 'CHECK_MIRROR="$MIRROR"' "$build_tool"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/profiles" "$WORK/pkgroot/DEBIAN" "$WORK/pkgroot/usr/share/chromiumlinux" "$OUT"
