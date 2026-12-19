@@ -26,6 +26,13 @@ apt-get install -y --no-install-recommends \
   live-build xorriso squashfs-tools dosfstools mtools grub-pc-bin grub-efi-amd64-bin
 
 cp -a "$ROOT/installer/netinst/live-build/config" "$WORK/config"
+: "${CHROMIUMLINUX_DESKTOP_DEB_URL:?Set CHROMIUMLINUX_DESKTOP_DEB_URL to the release asset URL for chromiumlinux-desktop.deb}"
+[[ "$CHROMIUMLINUX_DESKTOP_DEB_URL" == https://github.com/Reaccionador2Jeje/ChromiumLinux/releases/download/*/chromiumlinux-desktop.deb ]] || {
+  echo "Invalid ChromiumLinux desktop package URL." >&2
+  exit 1
+}
+sed -i "s|@CHROMIUMLINUX_DESKTOP_DEB_URL@|$CHROMIUMLINUX_DESKTOP_DEB_URL|g" \
+  "$WORK/config/includes.chroot/usr/share/chromiumlinux-netinst/netbootstrap"
 find "$WORK/config/hooks" -type f -name '*.hook.chroot' -exec chmod 0755 {} +
 cd "$WORK"
 
