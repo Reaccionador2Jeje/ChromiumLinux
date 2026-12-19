@@ -1,0 +1,36 @@
+---
+componentName: chromiumlinux
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: ChromiumLinux
+  shortProductName: ChromiumLinux
+  version: "13"
+  shortVersion: "13"
+  versionedName: ChromiumLinux 13
+  shortVersionedName: ChromiumLinux 13
+  bootloaderEntryName: ChromiumLinux
+  productUrl: https://github.com/Reaccionador2Jeje/ChromiumLinux
+  supportUrl: https://github.com/Reaccionador2Jeje/ChromiumLinux/issues
+  knownIssuesUrl: https://github.com/Reaccionador2Jeje/ChromiumLinux/issues
+  releaseNotesUrl: https://github.com/Reaccionador2Jeje/ChromiumLinux/releases
+
+images:
+  productBanner: chromiumlinux-installer-banner.svg
+  productIcon: chromiumlinux-installer-banner.svg
+  productLogo: chromiumlinux-installer-banner.svg
+  productWelcome: chromiumlinux-installer-banner.svg
+
+style:
+  SidebarBackground: "#202124"
+  SidebarText: "#FFFFFF"
+  SidebarTextCurrent: "#202124"
+  SidebarBackgroundCurrent: "#8AB4F8"
+
+slideshow: []
