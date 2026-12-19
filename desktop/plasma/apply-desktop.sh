@@ -11,7 +11,7 @@ for cmd in plasma-apply-colorscheme lookandfeeltool kbuildsycoca6 qdbus6 xdg-set
 done
 
 mkdir -p "$HOME/.local/share/color-schemes" "$HOME/.local/share/icons" \
-  "$HOME/.local/share/wallpapers/ChromiumLinux" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+  "$HOME/.local/share/wallpapers/ChromiumLinux" "$HOME/.local/share/plasma/desktoptheme" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
 # Remove the obsolete custom applet from earlier builds; the native Plasma taskbar replaces it.
 rm -rf "$HOME/.local/share/plasma/plasmoids/org.chromiumlinux.shelf"
 install -m 0644 "$THEME/ChromiumLinux.colors" "$HOME/.local/share/color-schemes/ChromiumLinux.colors"
@@ -20,6 +20,9 @@ cp -a "$THEME/icons/ChromiumLinux" "$HOME/.local/share/icons/"
 install -m 0644 "$THEME/wallpaper.svg" "$HOME/.local/share/wallpapers/ChromiumLinux/wallpaper.svg"
 
 lookandfeeltool -a org.kde.breeze.desktop
+rm -rf "$HOME/.local/share/plasma/desktoptheme/ChromiumLinux"
+cp -a "$THEME/plasma/ChromiumLinux" "$HOME/.local/share/plasma/desktoptheme/"
+kwriteconfig6 --file plasmarc --group Theme --key name ChromiumLinux
 plasma-apply-colorscheme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group Icons --key Theme ChromiumLinux
 kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
@@ -74,7 +77,7 @@ shelfPanel.addWidget('org.kde.plasma.panelspacer');
 shelfPanel.addWidget('org.kde.plasma.systemtray');
 shelfPanel.addWidget('org.kde.plasma.digitalclock');
 "
-echo "ChromiumLinux icon theme and GTK/KWin visual settings enabled."
-echo "ChromiumLinux Desktop V5 applied: unified icons, fonts, window decoration and native taskbar."
+echo "ChromiumLinux Plasma style, icon theme, GTK and KWin visual settings enabled."
+echo "ChromiumLinux Desktop V6 applied: custom Plasma style, icons, wallpaper, fonts and native taskbar."
 echo "Right-click an app icon in the panel and choose 'Keep in Task Manager' to pin it."
 echo "Log out and back in if Plasma does not refresh the panel."
