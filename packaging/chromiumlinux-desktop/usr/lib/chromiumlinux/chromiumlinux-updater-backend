@@ -7,7 +7,7 @@ WORK_DIR="$(mktemp -d -t chromiumlinux-update.XXXXXX)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 export DEBIAN_FRONTEND=noninteractive
 die() { printf 'ChromiumLinux updater: %s\n' "$*" >&2; exit 1; }
-for bin in curl tar dpkg-deb apt-get sha256sum python3; do
+for bin in curl tar dpkg-deb apt-get python3; do
   command -v "$bin" >/dev/null 2>&1 || die "falta el comando requerido: $bin"
 done
 [[ "$EUID" -eq 0 ]] || die "este componente debe ejecutarse como root"
@@ -23,12 +23,12 @@ PACKAGE_DIR="$WORK_DIR/source/packaging/chromiumlinux-desktop"
 PACKAGE_VERSION="$(sed -n 's/^Version: *//p' "$PACKAGE_DIR/DEBIAN/control" | head -n1)"
 [[ -n "$PACKAGE_VERSION" ]] || die "el paquete no declara una versión"
 DEB="$WORK_DIR/chromiumlinux-desktop_${PACKAGE_VERSION}_all.deb"
-chmod 0755 "$PACKAGE_DIR/usr/bin/chromiumlinux-launcher" "$PACKAGE_DIR/usr/bin/chromiumlinux-updater" 2>/dev/null || true
+chmod 0755 "$PACKAGE_DIR/usr/bin/chromiumlinux-launcher" "$PACKAGE_DIR/usr/bin/chromiumlinux-updater" "$PACKAGE_DIR/usr/lib/chromiumlinux/chromiumlinux-updater-backend"
 dpkg-deb --build --root-owner-group "$PACKAGE_DIR" "$DEB"
 printf '%s\n' "Actualizando índices de Debian..."
 apt-get update
 printf 'Instalando escritorio ChromiumLinux desde GitHub (%s)...\n' "$COMMIT"
-apt-get install -y "$DEB"
+apt-get install --reinstall -y "$DEB"
 printf '%s\n' "Aplicando actualizaciones del sistema Debian..."
 apt-get full-upgrade -y
 apt-get autoremove -y
