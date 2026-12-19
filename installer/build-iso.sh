@@ -82,8 +82,9 @@ cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux"
 server="deb.debian.org"
 debian_mirror="https://deb.debian.org/debian/"
-mirror_components="main contrib non-free-firmware"
-export CONTRIB=1
+mirror_components="main non-free-firmware"
+# Keep contrib out of the local mirror: no contrib packages are installed on
+# CD1, and Debian-CD's distcheck requires an index for each configured component.
 export NONFREE=1
 export NONFREE_COMPONENTS="non-free-firmware"
 # Avoid generating optional DEP-11 metadata that Simple-CDD does not consume.
@@ -127,7 +128,7 @@ for image in "${images[@]}"; do
   fi
   # Verify the custom ISOLINUX splash made it into the generated media.
   xorriso_status=0
-  splash_listing="$(xorriso -indev "$image" -find / -name splash.png -print 2>&1)" || xorriso_status=$?
+  splash_listing="$(xorriso -indev "$image" -ls /isolinux 2>&1)" || xorriso_status=$?
   if ! grep -q "splash.png" <<<"$splash_listing"; then
     echo "ERROR: could not verify the custom installer splash in the generated ISO (xorriso status $xorriso_status)." >&2
     printf "%s\\n" "$splash_listing" >&2
