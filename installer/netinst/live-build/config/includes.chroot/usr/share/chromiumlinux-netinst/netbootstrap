@@ -14,7 +14,7 @@ TARGET="${1:?Calamares did not provide the target root mount point}"
 ARCH=amd64
 MIRROR=https://deb.debian.org/debian
 RELEASE=trixie
-DESKTOP_DEB_URL=https://github.com/Reaccionador2Jeje/ChromiumLinux/releases/latest/download/chromiumlinux-desktop.deb
+DESKTOP_DEB_URL=@CHROMIUMLINUX_DESKTOP_DEB_URL@
 
 export DEBIAN_FRONTEND=noninteractive
 cleanup() {
