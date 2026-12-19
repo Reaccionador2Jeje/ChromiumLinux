@@ -6,7 +6,7 @@ ISO="${1:?Usage: apply-installer-branding.sh path/to/image.iso}"
 ISO="$(realpath "$ISO")"
 [[ -f "$ISO" ]] || { echo "ISO not found: $ISO" >&2; exit 1; }
 
-for tool in xorriso cpio gzip rsvg-convert; do
+for tool in xorriso cpio gzip; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Missing required tool: $tool" >&2
     exit 1
@@ -46,7 +46,7 @@ install -D -m 0644 "$ROOT/installer/branding/gtkrc" \
 # newc archive so the overlay wins when the initrd is unpacked at boot.
 (
   cd "$OVERLAY"
-  find . -print0 | cpio --null --create --format=newc --owner=0:0
+  find usr -print0 | cpio --null --create --format=newc --owner=0:0
 ) >> "$UNPACKED"
 
 gzip -9n -c "$UNPACKED" > "$NEW_INITRD"
@@ -69,6 +69,6 @@ xorriso -indev "$REBUILT" -report_el_torito plain >/dev/null 2>&1 || {
 
 mv -f "$REBUILT" "$ISO"
 echo "[ChromiumLinux] Installer branding applied:"
-echo "  - ChromiumLinux 800x75 banner"
+echo "  - ChromiumLinux GTK banner (normal and dark variants)"
 echo "  - ChromiumLinux navy/blue GTK 2 palette"
 echo "  - ISO boot metadata preserved"
