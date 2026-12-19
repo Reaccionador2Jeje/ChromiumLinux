@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Small searchable application menu for ChromiumLinux."""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+def applications():
+    found = {}
+    roots = [Path("/usr/share/applications"), Path.home() / ".local/share/applications"]
+    for root in roots:
+        if not root.exists():
+            continue
+        for path in root.glob("*.desktop"):
+            try:
+                data = path.read_text(errors="replace")
+            except OSError:
+                continue
+            fields = {}
+            for line in data.splitlines():
+                if "=" in line and not line.startswith("#"):
+                    key, value = line.split("=", 1)
+                    if key in {"Name", "Exec", "NoDisplay", "Hidden", "Terminal"}:
+                        fields[key] = value
+            if fields.get("NoDisplay") == "true" or fields.get("Hidden") == "true":
+                continue
+            name, command = fields.get("Name"), fields.get("Exec")
+            if name and command:
+                found[name] = (command, fields.get("Terminal") == "true")
+    return sorted(found.items(), key=lambda item: item[0].casefold())
+
+def main():
+    if not shutil.which("kdialog"):
+        print("Install kdialog: sudo apt install kdialog", file=sys.stderr)
+        return 1
+    apps = applications()
+    if not apps:
+        return 0
+    query = subprocess.run(["kdialog", "--title", "ChromiumLinux", "--inputbox",
+                            "Buscar una aplicación:"], text=True, capture_output=True)
+    if query.returncode != 0:
+        return 0
+    term = query.stdout.strip().casefold()
+    matches = [(name, spec) for name, spec in apps if term in name.casefold()][:35]
+    if not matches:
+        subprocess.run(["kdialog", "--title", "ChromiumLinux", "--msgbox",
+                        "No se encontraron aplicaciones."], check=False)
+        return 0
+    args = ["kdialog", "--title", "ChromiumLinux · Aplicaciones", "--menu",
+            "Selecciona una aplicación:"]
+    for name, _ in matches:
+        args.extend([name, name])
+    selected = subprocess.run(args, text=True, capture_output=True)
+    if selected.returncode != 0 or not selected.stdout.strip():
+        return 0
+    command, terminal = dict(matches)[selected.stdout.strip()]
+    # Desktop Exec fields contain field codes; remove them before shell parsing.
+    import shlex
+    command = command.replace("%U", "").replace("%u", "").replace("%F", "").replace("%f", "").strip()
+    argv = shlex.split(command)
+    if not argv:
+        return 0
+    if terminal:
+        subprocess.Popen(["konsole", "-e", *argv], start_new_session=True)
+    else:
+        subprocess.Popen(argv, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
