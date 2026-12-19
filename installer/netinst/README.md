@@ -1,26 +1,47 @@
 # ChromiumLinux Netinst (Calamares)
 
-This directory defines the small network installer edition. It is a separate
-boot image from the full Live ISO.
+ChromiumLinux Netinst is a separate, small network installer image. It boots a
+minimal Openbox desktop, brings up NetworkManager, and launches the ChromiumLinux
+branded Calamares installer. It does not use Debian Installer, d-i, anna,
+cdebconf, Simple-CDD, or debian-cd.
 
-## Design
+## Installation flow
 
-The Netinst medium must boot a minimal ChromiumLinux installer environment,
-start a lightweight graphical session, and run Calamares. It must not boot
-Debian Installer, d-i, anna, cdebconf, Simple-CDD, or debian-cd.
+1. Boot the minimal Live installer.
+2. Connect to the network from the NetworkManager tray applet.
+3. Launch **Install ChromiumLinux**.
+4. Calamares partitions and mounts the selected target.
+5. A Calamares shellprocess job runs the Netinst bootstrap in the Live system.
+6. The bootstrap uses debootstrap to create a Debian 13 Trixie base, installs
+   the Linux kernel, KDE Plasma, Chromium and required system packages, then
+   downloads and installs the matching `chromiumlinux-desktop.deb` release asset.
+7. Calamares configures the account, locale, display manager, initramfs and
+   GRUB bootloader.
 
-Calamares must install the actual ChromiumLinux system from a network
-repository or a verified install image. A Netinst image is not complete until
-that install source, its signing key, package metadata, and Calamares
-unpackfs/package-install workflow are configured and tested.
+The Netinst release includes the desktop package as a separate asset. The ISO
+embeds the exact release URL so that it installs a matching desktop package,
+rather than an unrelated or moving "latest" build.
 
-## Current implementation boundary
+## Build
 
-The first Netinst milestone is a minimal Debian 13 Live boot environment with
-Xorg, a lightweight window manager, NetworkManager, Calamares and its
-partitioning modules. This keeps the download image smaller than the KDE Live
-edition. The full ChromiumLinux desktop is fetched during installation.
+The dedicated workflow is
+`.github/workflows/build-netinst-iso.yml`. It builds the desktop Debian
+package, builds the small Live installer using live-build, validates the ISO
+and checksum, and publishes both assets in a prerelease.
 
-Do not publish this ISO as installable until the project package repository
-and Calamares install-source modules have been configured and an installation
-has been tested in a VM.
+For a local build, provide the matching release asset URL:
+
+```bash
+export CHROMIUMLINUX_DESKTOP_DEB_URL="https://github.com/Reaccionador2Jeje/ChromiumLinux/releases/download/RELEASE_TAG/chromiumlinux-desktop.deb"
+sudo bash installer/netinst/build-netinst.sh
+```
+
+Output: `dist/chromiumlinux-13-amd64-netinst.iso` and its SHA256 checksum.
+
+## Validation status
+
+Configuration and shell syntax are checked in GitHub Actions. A successful ISO
+build is not proof that the installation works on hardware. Before publishing
+as a recommended installer, test the ISO in a UEFI VM and a BIOS VM, including
+network bootstrap, partitioning, first boot, Plasma login, and ChromiumLinux
+desktop integration.
