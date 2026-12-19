@@ -46,21 +46,25 @@ awk '/^nameserver[[:space:]]+/ && $2 !~ /^127\./ { print }' "$RESOLVER_FILE" > "
 if ! grep -q '^nameserver ' "$TARGET/etc/resolv.conf"; then
   printf '%s\n' 'nameserver 1.1.1.1' 'nameserver 8.8.8.8' > "$TARGET/etc/resolv.conf"
 fi
+
 mount --bind /dev "$TARGET/dev"
 mount --bind /dev/pts "$TARGET/dev/pts"
 mount -t proc proc "$TARGET/proc"
 mount -t sysfs sys "$TARGET/sys"
 
 chroot "$TARGET" apt-get update
-chroot "$TARGET" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-  systemd-sysv sudo network-manager network-manager-gnome \
-  sddm xserver-xorg kde-plasma-desktop plasma-workspace plasma-nm \
-  dolphin konsole ark chromium plasma-discover \
-  plymouth curl ca-certificates tar python3 python3-gi \
-  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
-  breeze-cursor-theme qdbus-qt6 xdg-utils pkexec polkit-kde-agent-1 \
-  fonts-noto fonts-noto-color-emoji papirus-icon-theme \\
+TARGET_PACKAGES=(
+  systemd-sysv sudo network-manager network-manager-gnome
+  sddm xserver-xorg kde-plasma-desktop plasma-workspace plasma-nm
+  dolphin konsole ark chromium plasma-discover
+  plymouth curl ca-certificates tar python3 python3-gi
+  gir1.2-gtk-3.0 desktop-file-utils kdialog
+  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts
+  breeze-cursor-theme qdbus-qt6 xdg-utils pkexec polkit-kde-agent-1
+  fonts-noto fonts-noto-color-emoji papirus-icon-theme
   grub2-common grub-pc-bin grub-efi-amd64-bin efibootmgr os-prober initramfs-tools
+)
+chroot "$TARGET" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${TARGET_PACKAGES[@]}"
 
 curl -fL --retry 3 --retry-delay 2 "$DESKTOP_DEB_URL" -o "$TARGET/tmp/chromiumlinux-desktop.deb"
 chroot "$TARGET" apt-get install -y /tmp/chromiumlinux-desktop.deb
