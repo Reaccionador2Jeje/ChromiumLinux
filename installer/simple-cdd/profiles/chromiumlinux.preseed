@@ -1,0 +1,12 @@
+d-i debian-installer/locale string es_CL.UTF-8
+d-i keyboard-configuration/xkb-keymap select latam
+d-i netcfg/choose_interface select auto
+d-i netcfg/get_hostname string chromiumlinux
+d-i time/zone string America/Santiago
+d-i clock-setup/utc boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+d-i pkgsel/upgrade select none
+d-i pkgsel/include string task-kde-desktop chromium chromiumlinux-desktop
+d-i finish-install/reboot_in_progress note
