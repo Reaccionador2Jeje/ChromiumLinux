@@ -41,17 +41,19 @@ jobs:
           set -eu
           find dist -maxdepth 1 -type f -printf '%f %k KB\n'
           test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          while IFS= read -r iso; do
+          for iso in dist/*.iso; do
+            [ -f "$iso" ] || continue
             bytes="$(stat -c '%s' "$iso")"
             mib="$((bytes / 1024 / 1024))"
             echo "$iso: $mib MiB"
             test "$bytes" -ge $((100 * 1024 * 1024))
             test "$bytes" -lt $((1024 * 1024 * 1024))
-          done < <(find dist -maxdepth 1 -type f -name '*.iso' -print)
+          done
           test -n "$(find dist -maxdepth 1 -type f -name '*.sha256' -print -quit)"
-          while IFS= read -r checksum; do
+          for checksum in dist/*.sha256; do
+            [ -f "$checksum" ] || continue
             (cd dist && sha256sum --check "$(basename "$checksum")")
-          done < <(find dist -maxdepth 1 -type f -name '*.sha256' -print)
+          done
 
       - name: Upload ISO and checksums
         if: ${{ inputs.upload_artifact }}
