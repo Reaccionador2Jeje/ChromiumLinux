@@ -15,7 +15,10 @@ find "$PKG/usr/sbin" "$PKG/usr/libexec" -type f -exec chmod 0755 {} +
 chmod 0755 "$PKG/usr/lib/chromiumlinux-server/dashboard.py"
 dpkg-deb --build --root-owner-group "$PKG" "$TMP/server-tools.deb" >/dev/null
 test "$(dpkg-deb -f "$TMP/server-tools.deb" Package)" = chromiumlinux-server-tools
-dpkg-deb --contents "$TMP/server-tools.deb" | grep -q 'chromiumlinux-dashboard.service'
-dpkg-deb --contents "$TMP/server-tools.deb" | grep -q 'chromiumlinux-backup'
-dpkg-deb --contents "$TMP/server-tools.deb" | grep -q 'chromiumlinux-remote'
+# Save the full listing before searching it. Piping dpkg-deb directly to
+# grep -q can close the pipe early and make tar exit with SIGPIPE under pipefail.
+dpkg-deb --contents "$TMP/server-tools.deb" > "$TMP/package-files.txt"
+grep -q 'chromiumlinux-dashboard.service' "$TMP/package-files.txt"
+grep -q 'chromiumlinux-backup' "$TMP/package-files.txt"
+grep -q 'chromiumlinux-remote' "$TMP/package-files.txt"
 echo "ChromiumLinux Server source and package checks passed."
