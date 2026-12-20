@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+case "\${1:-list}" in
+ list) lsblk -e7 -o NAME,MODEL,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS ;;
+ usage) df -hT -x tmpfs -x devtmpfs ;;
+ smart)
+   command -v smartctl >/dev/null || { echo "Install smartmontools first." >&2; exit 1; }
+   [[ $# -eq 2 ]] || { echo "Usage: chromiumlinux-storage smart /dev/DEVICE" >&2; exit 2; }
+   [[ "$2" == /dev/* && -b "$2" ]] || { echo "Expected an existing block device under /dev." >&2; exit 2; }
+   sudo smartctl -H "$2"
+   ;;
+ help|-h|--help) echo "Usage: chromiumlinux-storage [list|usage|smart /dev/DEVICE]" ;;
+ *) echo "Unknown storage operation." >&2; exit 2 ;;
+esac
