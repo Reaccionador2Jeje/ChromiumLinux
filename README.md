@@ -79,3 +79,15 @@ sudo bash installer/server/build-iso.sh
 The server ISO is built separately from the desktop ISO and is validated by
 the `Build ChromiumLinux Server ISO` GitHub Actions workflow.
 
+## Server edition
+
+ChromiumLinux includes a separate headless **Server** edition based on Debian
+13 Trixie for refurbished desktop PCs and home-lab systems. It provides
+OpenSSH, Cockpit restricted to loopback, Nginx (disabled until enabled by the
+administrator), Fail2ban, monitoring utilities and the
+`chromiumlinux-server` administration command.
+
+See [Server edition documentation](installer/server/README.md). The dedicated
+GitHub Actions workflow validates the source, builds the amd64 installer and
+publishes a GitHub Release with the ISO and SHA-256 checksum for each
+`server-v*` version tag.
