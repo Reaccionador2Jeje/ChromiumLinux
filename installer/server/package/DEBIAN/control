@@ -1,0 +1,11 @@
+Package: chromiumlinux-server-tools
+Version: 0.1.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: bash, coreutils, util-linux, procps, systemd, rsync, apt
+Recommends: cockpit, openssh-server, nftables
+Maintainer: Reaccionador2Jeje
+Description: Administration tools for ChromiumLinux Server
+ A small command-line administration utility and scheduled health report
+ for ChromiumLinux Server installations.
