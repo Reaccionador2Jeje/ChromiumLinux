@@ -1,77 +1,119 @@
 # ChromiumLinux Server
 
-ChromiumLinux Server is a headless server installation profile for the
-ChromiumLinux project. It is based on Debian 13 (Trixie) and is built with
-Simple-CDD, independently of the KDE desktop profile.
+A headless Debian 13 (Trixie) amd64 server installation profile for repurposed
+desktop computers and small home servers. It uses the existing ChromiumLinux
+Simple-CDD build system but is kept separate from the KDE desktop edition.
 
-## Initial scope
+## Included system
 
-- amd64 network installer.
-- No desktop environment, display manager, browser, or desktop branding stack.
-- OpenSSH server for remote administration.
-- Essential command-line administration and hardware inspection tools.
-- nftables available for host firewall configuration.
-- Chrony for time synchronization.
-- Interactive account creation and interactive disk partitioning.
-- Spanish (Chile), Latin American keyboard, and America/Santiago timezone.
+- Debian 13 Trixie amd64 network installer.
+- Text console; no desktop environment or display manager.
+- OpenSSH server and sudo.
+- Nginx, installed but deliberately disabled until the administrator enables it.
+- Cockpit web administration, bound to 127.0.0.1:9090 only.
+- Fail2ban, nftables, unattended-upgrades, Chrony and SMART monitoring tools.
+- Git, rsync, hardware inspection, network diagnostics and common CLI utilities.
+- ChromiumLinux Server tools package with `chromiumlinux-server` command.
+- Daily system health report stored in the system journal.
+- Interactive account creation and disk partitioning.
 
-The profile does not create a default user or password, enable passwordless
-remote access, expose services to the public Internet, or automatically
-partition a disk. Configure network exposure and firewall policy deliberately
-after installation.
+No default password is created. No disk is automatically repartitioned. No
+public-facing management dashboard is enabled. The firewall is not silently
+reconfigured; review the network and firewall policy before exposing services.
 
 ## Build
 
-Use a disposable Debian 13 Trixie amd64 build environment with Internet access:
+Run the builder in a disposable Debian 13 Trixie amd64 environment with
+Internet access and sufficient free disk space:
 
 ```sh
 sudo bash installer/server/build-iso.sh
 ```
 
-The output is written to `dist/server/` with a SHA-256 checksum.
+The builder creates a small local Debian package for ChromiumLinux Server
+tools, includes it in the Simple-CDD package repository, builds the installer,
+and writes:
 
-## First boot
+- `dist/server/ChromiumLinux-Server-13-amd64.iso`
+- `dist/server/ChromiumLinux-Server-13-amd64.iso.sha256`
 
-The installer asks the operator to create the administrator account and choose
-the target disk. After installation, connect the machine to a trusted local
-network and sign in at its console. Check the network interface and SSH service
-before attempting remote administration.
+The first build may take several minutes and requires several gigabytes of
+temporary disk space. GitHub Actions builds the ISO independently of the
+physical HP Compaq.
 
-Useful checks:
+## Administration
+
+After installation and first login:
 
 ```sh
-ip -brief address
-systemctl status ssh --no-pager
-systemctl status chrony --no-pager
-sudo nft list ruleset
+chromiumlinux-server status
+chromiumlinux-server doctor
+chromiumlinux-server services
+chromiumlinux-server disks
+chromiumlinux-server network
+chromiumlinux-server updates
 ```
 
-SSH is installed by the profile. The operator must configure authorized keys,
-firewall rules, and any static DHCP reservation appropriate to their network
-before relying on remote access.
+Install updates only after reviewing them:
 
-## Hardware target
+```sh
+sudo chromiumlinux-server upgrade
+```
 
-The first physical validation target is the recovered HP Compaq desktop.
-Its exact model, CPU, RAM, storage controller, Ethernet chipset, BIOS mode, and
-successful boot status are not yet confirmed. Compatibility must be verified
-on the actual machine; the amd64 build target alone does not guarantee that
-every old PC can boot it.
+Enable web hosting only when you are ready to configure its content and
+network exposure:
 
-## Automatic GitHub Releases
+```sh
+sudo chromiumlinux-server enable nginx
+```
 
-The `Build and publish ChromiumLinux Server` workflow builds the ISO whenever
-a version tag matching `server-v*` is pushed. After the ISO and checksum pass
-validation, GitHub Actions creates a GitHub Release and attaches both files.
+The supported `enable` targets are `ssh`, `nginx`, `fail2ban`,
+`cockpit.socket` and `chromiumlinux-health.timer`.
 
-To publish a version from a checkout with the release changes merged into the
-default branch:
+## Cockpit access
+
+Cockpit is restricted to loopback (127.0.0.1:9090). To administer it from
+another trusted computer, create an SSH tunnel:
+
+```sh
+ssh -L 9090:127.0.0.1:9090 USER@SERVER
+```
+
+Then open `http://127.0.0.1:9090` on the client. Do not expose port 9090
+directly to the LAN or Internet.
+
+## Backups
+
+The built-in backup command copies a directory to the root of an already
+mounted backup filesystem. It refuses destinations that are not mount points
+and does not delete files from the destination:
+
+```sh
+sudo chromiumlinux-server backup /home /mnt/backup
+```
+
+Use a separate physical disk, verify backups regularly, and keep another copy
+somewhere else. A backup on the same disk is not protection against disk
+failure.
+
+## Hardware validation
+
+The first physical test target is the recovered HP Compaq. Its exact model,
+CPU, RAM, BIOS mode, storage controller and Ethernet chipset must be identified
+before installation. AMD64 support does not guarantee that every legacy BIOS
+or network controller will work. Test the ISO on a spare disk first and keep
+existing data disconnected or backed up.
+
+## Automatic releases
+
+The GitHub Actions workflow builds and validates the ISO on pull requests.
+After changes are merged, pushing a version tag matching `server-v*` builds
+the image and publishes a GitHub Release with the ISO and SHA-256 checksum.
 
 ```sh
 git tag server-v0.1.0
 git push origin server-v0.1.0
 ```
 
-Use a new version tag for every release; published tags should not be moved or
-reused. A manual workflow dispatch builds and optionally uploads a temporary
-Actions artifact, but does not create a public Release.
+Use a new immutable version tag for each release. Manual workflow runs upload
+a temporary Actions artifact and do not publish a Release.
