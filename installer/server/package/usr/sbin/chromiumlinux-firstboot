@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
+echo "ChromiumLinux Server first-boot checklist"
+echo "1. Set a unique hostname: hostnamectl set-hostname YOUR-HOSTNAME"
+echo "2. Create a named administrator and confirm sudo access."
+echo "3. Check networking: chromiumlinux-network status"
+echo "4. Check disks: chromiumlinux-storage list"
+echo "5. Apply security updates: apt update && apt full-upgrade"
+echo "6. Configure SSH keys before relying on remote access."
+echo "7. Review firewall rules before enabling any network service."
+echo "8. Make and verify a backup on a separate mounted disk."
+echo
+read -r -p "Run package index refresh and list available upgrades? [y/N] " answer
+if [[ "$answer" =~ ^[Yy]$ ]]; then apt-get update; apt-get -s upgrade; fi
+echo "Checklist complete. No disks, users, firewall rules, or services were changed."
