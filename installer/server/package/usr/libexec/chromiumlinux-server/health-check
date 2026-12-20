@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+echo "ChromiumLinux Server health report: $(date --iso-8601=seconds)"
+echo "Hostname: $(hostname)"
+echo "Kernel: $(uname -sr)"
+echo
+echo "[load]"
+cat /proc/loadavg
+echo
+echo "[memory]"
+free -h
+echo
+echo "[filesystems]"
+df -hT -x tmpfs -x devtmpfs
+echo
+echo "[failed units]"
+systemctl --failed --no-legend --no-pager || true
+echo
+echo "[network]"
+ip -brief address || true
