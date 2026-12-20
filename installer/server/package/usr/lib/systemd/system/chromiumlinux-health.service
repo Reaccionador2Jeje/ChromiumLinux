@@ -1,0 +1,14 @@
+[Unit]
+Description=ChromiumLinux Server health report
+Documentation=file:/usr/share/doc/chromiumlinux-server-tools/README.md
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/chromiumlinux-server/health-check
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
