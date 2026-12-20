@@ -11,7 +11,15 @@ rsync
 nftables
 unattended-upgrades
 smartmontools
+lm-sensors
 ethtool
 pciutils
 usbutils
 chrony
+git
+nginx
+cockpit
+fail2ban
+python3
+dnsutils
+chromiumlinux-server-tools
