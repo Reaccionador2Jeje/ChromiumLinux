@@ -6,7 +6,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 for script in "$ROOT/installer/server/build-iso.sh" "$PKG"/usr/sbin/chromiumlinux-* "$PKG/usr/libexec/chromiumlinux-server/health-check"; do bash -n "$script"; done
 sh -n "$PKG/DEBIAN/postinst"
-python3 -m py_compile "$PKG/usr/lib/chromiumlinux-server/dashboard.py"
+python3 -c "from pathlib import Path; p=Path(\"$PKG/usr/lib/chromiumlinux-server/dashboard.py\"); compile(p.read_text(), str(p), \"exec\")"
 test -s "$PKG/usr/lib/systemd/system/chromiumlinux-dashboard.service"
 test -s "$PKG/usr/lib/systemd/system/chromiumlinux-health.timer"
 test -s "$PKG/usr/share/chromiumlinux-server/apps.tsv"
