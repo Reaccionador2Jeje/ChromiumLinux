@@ -57,3 +57,21 @@ Its exact model, CPU, RAM, storage controller, Ethernet chipset, BIOS mode, and
 successful boot status are not yet confirmed. Compatibility must be verified
 on the actual machine; the amd64 build target alone does not guarantee that
 every old PC can boot it.
+
+## Automatic GitHub Releases
+
+The `Build and publish ChromiumLinux Server` workflow builds the ISO whenever
+a version tag matching `server-v*` is pushed. After the ISO and checksum pass
+validation, GitHub Actions creates a GitHub Release and attaches both files.
+
+To publish a version from a checkout with the release changes merged into the
+default branch:
+
+```sh
+git tag server-v0.1.0
+git push origin server-v0.1.0
+```
+
+Use a new version tag for every release; published tags should not be moved or
+reused. A manual workflow dispatch builds and optionally uploads a temporary
+Actions artifact, but does not create a public Release.
