@@ -1,0 +1,17 @@
+openssh-server
+sudo
+curl
+wget
+ca-certificates
+vim-tiny
+less
+htop
+tmux
+rsync
+nftables
+unattended-upgrades
+smartmontools
+ethtool
+pciutils
+usbutils
+chrony
