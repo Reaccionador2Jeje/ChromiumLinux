@@ -1,0 +1,60 @@
+name: Build ChromiumLinux Server ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_artifact:
+        description: Upload the ISO and checksum as a workflow artifact
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chromiumlinux-server-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debian 13 amd64 server installer
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    steps:
+      - name: Install Git and CA certificates
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check shell syntax
+        run: bash -n installer/server/build-iso.sh
+
+      - name: Build server ISO
+        run: bash installer/server/build-iso.sh
+
+      - name: Verify ISO and checksum
+        run: |
+          set -eu
+          iso="dist/server/ChromiumLinux-Server-13-amd64.iso"
+          checksum="$iso.sha256"
+          test -s "$iso"
+          test -s "$checksum"
+          bytes="$(stat -c '%s' "$iso")"
+          test "$bytes" -ge $((100 * 1024 * 1024))
+          test "$bytes" -lt $((1024 * 1024 * 1024))
+          (cd dist/server && sha256sum --check "$(basename "$checksum")")
+          du -h "$iso"
+
+      - name: Upload server installer
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromiumlinux-server-debian13-amd64
+          path: dist/server/*
+          if-no-files-found: error
+          retention-days: 14
