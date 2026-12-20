@@ -26,7 +26,7 @@ jobs:
       - name: Install Git and CA certificates
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates python3
 
       - name: Check out repository
         uses: actions/checkout@v4
