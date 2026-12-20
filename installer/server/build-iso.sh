@@ -5,7 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROFILE_DIR="$ROOT/installer/server/profiles"
 PACKAGE_ROOT="$ROOT/installer/server/package"
 OUT="$ROOT/dist/server"
-VERSION="${SERVER_TOOLS_VERSION:-0.1.0}"
+PACKAGE_VERSION="${SERVER_TOOLS_VERSION:-0.1.0}"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -37,14 +37,14 @@ mkdir -p "$WORK/profiles" "$WORK/local-packages" "$OUT"
 cp "$PROFILE_DIR"/chromiumlinux-server.* "$WORK/profiles/"
 cp -a "$PACKAGE_ROOT" "$WORK/package-root"
 
-sed -i "s/^Version: .*/Version: $VERSION/" "$WORK/package-root/DEBIAN/control"
+sed -i "s/^Version: .*/Version: $PACKAGE_VERSION/" "$WORK/package-root/DEBIAN/control"
 chmod 0755 \
   "$WORK/package-root/DEBIAN/postinst" \
   "$WORK/package-root/usr/sbin/chromiumlinux-server" \
   "$WORK/package-root/usr/libexec/chromiumlinux-server/health-check"
 
 dpkg-deb --build --root-owner-group "$WORK/package-root" \
-  "$WORK/local-packages/chromiumlinux-server-tools_${VERSION}_all.deb"
+  "$WORK/local-packages/chromiumlinux-server-tools_${PACKAGE_VERSION}_all.deb"
 
 cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux-server"
