@@ -1,19 +1,16 @@
 name: Build and publish ChromiumLinux Server
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     tags:
       - "server-v*"
   workflow_dispatch:
-    inputs:
-      upload_artifact:
-        description: Upload the ISO as a temporary Actions artifact
-        type: boolean
-        default: true
-        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: chromiumlinux-server-${{ github.ref }}
@@ -56,8 +53,7 @@ jobs:
           (cd dist/server && sha256sum --check "$(basename "$checksum")")
           du -h "$iso"
 
-      - name: Upload temporary Actions artifact
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_artifact }}
+      - name: Upload built ISO and checksum
         uses: actions/upload-artifact@v4
         with:
           name: chromiumlinux-server-debian13-amd64
@@ -65,8 +61,21 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/server-v')
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/server-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated server ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: chromiumlinux-server-debian13-amd64
+          path: dist/server
+
+      - name: Publish release and attach installer
         uses: softprops/action-gh-release@v2
         with:
           name: ChromiumLinux Server ${{ github.ref_name }}
