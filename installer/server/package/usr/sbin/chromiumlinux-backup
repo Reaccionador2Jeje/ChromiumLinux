@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+usage(){ echo "Usage: chromiumlinux-backup create SOURCE_DIR MOUNTED_DEST | verify BACKUP_DIR"; }
+case "\${1:-}" in
+ create)
+  [[ $# -eq 3 ]] || { usage >&2; exit 2; }
+  src="$(realpath -e "$2")"; dst="$(realpath -e "$3")"
+  [[ -d "$src" && -d "$dst" ]] || { echo "Source and destination must exist as directories." >&2; exit 2; }
+  mountpoint -q "$dst" || { echo "Destination must be a mounted filesystem." >&2; exit 1; }
+  [[ "$src" != "$dst" && "$src" != "$dst/"* ]] || { echo "Source cannot be inside destination." >&2; exit 1; }
+  command -v rsync >/dev/null || { echo "Install rsync first." >&2; exit 1; }
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  target="$dst/chromiumlinux-backup-$stamp"
+  mkdir -m 0700 "$target"
+  rsync -aHAX --numeric-ids -- "$src/" "$target/data/"
+  (cd "$target" && find data -type f -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+  printf 'Backup: %s\n' "$target"
+  ;;
+ verify)
+  [[ $# -eq 2 && -d "$2" ]] || { usage >&2; exit 2; }
+  (cd "$2" && sha256sum --check SHA256SUMS)
+  ;;
+ *) usage >&2; exit 2 ;;
+esac
