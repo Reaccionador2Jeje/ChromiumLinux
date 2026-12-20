@@ -31,8 +31,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Check shell syntax
-        run: bash -n installer/server/build-iso.sh
+      - name: Validate Server source and package
+        run: bash installer/server/tests/check-source.sh
 
       - name: Build server ISO
         run: bash installer/server/build-iso.sh
