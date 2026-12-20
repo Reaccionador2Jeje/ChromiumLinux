@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if command -v systemctl >/dev/null 2>&1 && ! systemd-detect-virt --chroot >/dev/null 2>&1; then
+    systemctl daemon-reload || true
+    systemctl enable chromiumlinux-health.timer || true
+    systemctl enable cockpit.socket || true
+    systemctl restart chromiumlinux-health.timer || true
+    systemctl restart cockpit.socket || true
+fi
+exit 0
