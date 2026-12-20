@@ -61,3 +61,21 @@ installer itself asks the user to make disk-partitioning choices.
 ## License
 
 GPL-2.0. See [LICENSE](LICENSE).
+
+## Server edition
+
+ChromiumLinux also provides a separate **Server** installation profile for
+headless systems. It is based on Debian 13 Trixie and includes OpenSSH plus
+essential command-line administration tools, without installing KDE Plasma
+or the desktop application stack.
+
+See [the Server edition documentation](installer/server/README.md) and build
+its network installer with:
+
+```bash
+sudo bash installer/server/build-iso.sh
+```
+
+The server ISO is built separately from the desktop ISO and is validated by
+the `Build ChromiumLinux Server ISO` GitHub Actions workflow.
+
