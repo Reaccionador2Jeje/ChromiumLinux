@@ -11,6 +11,8 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 . /etc/os-release
 [[ "${ID:-}" == debian && "${VERSION_CODENAME:-}" == trixie ]] || fail "Build host must be Debian 13 Trixie."
 [[ "$(dpkg --print-architecture)" == amd64 ]] || fail "Target architecture is amd64."
+id nobody >/dev/null 2>&1 || fail "The unprivileged nobody account is required."
+command -v runuser >/dev/null 2>&1 || fail "runuser is required."
 for suffix in conf description packages preseed; do
   [[ -s "$PROFILE_DIR/chromiumlinux-server.$suffix" ]] || fail "Missing server profile: $suffix"
 done
@@ -20,7 +22,7 @@ apt-get update
 apt-get install -y --no-install-recommends simple-cdd debian-cd xorriso isolinux syslinux-utils dpkg-dev distro-info-data ca-certificates
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/profiles" "$WORK/local-packages" "$OUT"
+mkdir -p "$WORK/profiles" "$WORK/local-packages" "$WORK/home" "$OUT"
 cp "$PROFILE_DIR"/chromiumlinux-server.* "$WORK/profiles/"
 cp -a "$PACKAGE_ROOT" "$WORK/package-root"
 sed -i "s/^Version: .*/Version: $PACKAGE_VERSION/" "$WORK/package-root/DEBIAN/control"
@@ -32,13 +34,18 @@ cat > "$WORK/simple-cdd.conf" <<CONF
 profiles="chromiumlinux-server"
 auto_profiles="chromiumlinux-server"
 server="deb.debian.org"
-debian_mirror="https://deb.debian.org/debian"
+debian_mirror="https://deb.debian.org/debian/"
 mirror_components="main contrib non-free-firmware"
 local_packages="$WORK/local-packages"
 locale="es_CL.UTF-8"
 CONF
-cd "$WORK"
-build-simple-cdd --conf simple-cdd.conf --dist trixie --profiles chromiumlinux-server --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg
+# Simple-CDD intentionally refuses to run as root. Keep package preparation
+# privileged, then hand the complete disposable build tree to an unprivileged
+# account for the actual installer/ISO build.
+chown -R nobody:nogroup "$WORK"
+chmod 0755 "$WORK"
+runuser -u nobody -- env HOME="$WORK/home" USER=nobody LOGNAME=nobody \
+  bash -c 'cd "$1" && build-simple-cdd --conf simple-cdd.conf --dist trixie --profiles chromiumlinux-server --locale es_CL.UTF-8 --keyboard latam --keyring /usr/share/keyrings/debian-archive-keyring.gpg' _ "$WORK"
 shopt -s nullglob
 images=("$WORK"/images/*.iso)
 (("${#images[@]}" > 0)) || fail "Simple-CDD did not produce an ISO."
