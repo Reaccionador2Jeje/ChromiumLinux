@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the ChromiumLinux Server health report daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+Unit=chromiumlinux-health.service
+
+[Install]
+WantedBy=timers.target

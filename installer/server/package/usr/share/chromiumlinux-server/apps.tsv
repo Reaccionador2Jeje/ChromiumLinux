@@ -1,0 +1,3 @@
+nginx	nginx	nginx.service
+fail2ban	fail2ban	fail2ban.service
+cockpit	cockpit	cockpit.socket

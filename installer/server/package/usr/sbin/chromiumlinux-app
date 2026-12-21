@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+CATALOG=/usr/share/chromiumlinux-server/apps.tsv
+usage(){ echo "Usage: chromiumlinux-app list | info NAME | install NAME | remove NAME"; }
+[[ -r "$CATALOG" ]] || { echo "Service catalog missing: $CATALOG" >&2; exit 1; }
+case "\${1:-list}" in
+ list) column -t -s "$(printf '\\t')" "$CATALOG" ;;
+ info)
+   [[ $# -eq 2 ]] || { usage >&2; exit 2; }
+   awk -F '\\t' -v n="$2" '$1==n {print; found=1} END{exit !found}' "$CATALOG" || { echo "Unknown service." >&2; exit 1; }
+   ;;
+ install|remove)
+   [[ $# -eq 2 ]] || { usage >&2; exit 2; }
+   row="$(awk -F '\\t' -v n="$2" '$1==n {print $1 "\\t" $2 "\\t" $3; found=1} END{exit !found}' "$CATALOG")" || { echo "Service is not in the curated catalog." >&2; exit 1; }
+   package="$(printf '%s' "$row" | cut -f2)"
+   unit="$(printf '%s' "$row" | cut -f3)"
+   if [[ "$1" == install ]]; then
+     sudo apt-get update
+     sudo apt-get install "$package"
+     echo "Installed. Service is not automatically enabled. Review its configuration first."
+     systemctl status "$unit" --no-pager || true
+   else
+     echo "This removes package $package and may remove its data or dependencies."
+     read -r -p "Type REMOVE-$package to continue: " confirm
+     [[ "$confirm" == "REMOVE-$package" ]] || { echo "Cancelled."; exit 1; }
+     sudo apt-get remove "$package"
+   fi
+   ;;
+ help|-h|--help) usage ;;
+ *) usage >&2; exit 2 ;;
+esac

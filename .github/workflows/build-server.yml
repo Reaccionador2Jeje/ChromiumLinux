@@ -1,0 +1,93 @@
+name: Build and publish ChromiumLinux Server
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    tags:
+      - "server-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chromiumlinux-server-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debian 13 amd64 server installer
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    steps:
+      - name: Install Git and CA certificates
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates python3
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Server source and package
+        run: bash installer/server/tests/check-source.sh
+
+      - name: Build server ISO
+        run: bash installer/server/build-iso.sh
+
+      - name: Verify ISO and checksum
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          iso="dist/server/ChromiumLinux-Server-13-amd64.iso"
+          checksum="$iso.sha256"
+          test -s "$iso"
+          test -s "$checksum"
+          bytes="$(stat -c '%s' "$iso")"
+          if (( bytes < 100 * 1024 * 1024 || bytes >= 1024 * 1024 * 1024 )); then
+            echo "Unexpected ISO size: $((bytes / 1024 / 1024)) MiB" >&2
+            exit 1
+          fi
+          (cd dist/server && sha256sum --check "$(basename "$checksum")")
+          du -h "$iso"
+
+      - name: Upload built ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromiumlinux-server-debian13-amd64
+          path: dist/server/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/server-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated server ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: chromiumlinux-server-debian13-amd64
+          path: dist/server
+
+      - name: Publish release and attach installer
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ChromiumLinux Server ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/server/ChromiumLinux-Server-13-amd64.iso
+            dist/server/ChromiumLinux-Server-13-amd64.iso.sha256
+          body: |
+            ChromiumLinux Server is a headless Debian 13 (Trixie) network installer for amd64.
+
+            Included: OpenSSH server and essential command-line administration tools.
+            Disk partitioning and user creation remain interactive.
+
+            Verify the downloaded ISO with the accompanying SHA-256 file before writing it to installation media.

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+DIR=/etc/chromiumlinux/hosts.d
+usage(){ echo "Usage: chromiumlinux-remote list | check NAME | connect NAME"; }
+case "\${1:-list}" in
+ list) mkdir -p "$DIR"; find "$DIR" -maxdepth 1 -type f -name '*.conf' -printf '%f\n' | sed 's/\.conf$//' ;;
+ check|connect)
+  [[ $# -eq 2 ]] || { usage >&2; exit 2; }
+  file="$DIR/$2.conf"
+  [[ -f "$file" ]] || { echo "No host profile: $2" >&2; exit 1; }
+  # Profiles are strict key=value data, never shell-sourced.
+  host="$(awk -F= '$1=="HostName"{print substr($0,index($0,"=")+1)}' "$file")"
+  user="$(awk -F= '$1=="User"{print substr($0,index($0,"=")+1)}' "$file")"
+  port="$(awk -F= '$1=="Port"{print substr($0,index($0,"=")+1)}' "$file")"
+  [[ "$host" =~ ^[A-Za-z0-9._:-]+$ ]] || { echo "Invalid HostName." >&2; exit 1; }
+  [[ "$user" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] || { echo "Invalid User." >&2; exit 1; }
+  [[ "$port" =~ ^[0-9]{1,5}$ ]] && ((port>0 && port<65536)) || { echo "Invalid Port." >&2; exit 1; }
+  if [[ "$1" == check ]]; then echo "$2 -> $user@$host:$port"; else exec ssh -p "$port" "$user@$host"; fi
+  ;;
+ *) usage >&2; exit 2 ;;
+esac

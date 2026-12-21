@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+usage(){ echo "Usage: chromiumlinux-network [status|interfaces|routes|wifi|check-config FILE]"; }
+case "\${1:-status}" in
+ status|interfaces) ip -brief address; ip -brief link ;;
+ routes) ip route; ip -6 route ;;
+ wifi)
+   if command -v nmcli >/dev/null; then nmcli device status; else echo "NetworkManager is not installed; use systemd-networkd or your existing network manager."; fi
+   ;;
+ check-config)
+   [[ $# -eq 2 && -f "$2" ]] || { usage >&2; exit 2; }
+   if grep -nE '(^|[[:space:]])(Gateway|Address|DNS|DHCP|Name)=' "$2"; then
+     echo "Review the settings above. This command validates presence only; it does not apply changes."
+   else
+     echo "No common network keys found; inspect the file manually."
+   fi
+   ;;
+ help|-h|--help) usage ;;
+ *) usage >&2; exit 2 ;;
+esac

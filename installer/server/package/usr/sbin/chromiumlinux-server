@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+VERSION="0.1.0"
+PROGRAM="${0##*/}"
+
+usage() {
+  cat <<'EOF'
+ChromiumLinux Server administration
+
+Usage:
+  chromiumlinux-server status
+  chromiumlinux-server doctor
+  chromiumlinux-server services
+  chromiumlinux-server disks
+  chromiumlinux-server network
+  chromiumlinux-server updates
+  chromiumlinux-server upgrade
+  chromiumlinux-server enable SERVICE
+  chromiumlinux-server backup SOURCE_DIR MOUNTED_DESTINATION
+  chromiumlinux-server version
+  chromiumlinux-server help
+
+Commands:
+  status       Show host, uptime, load, memory and filesystem usage.
+  doctor       Check basic server readiness and important services.
+  services     Show the state of core server services.
+  disks        List block devices, filesystems and mount points.
+  network      Show addresses, routes and listening TCP sockets.
+  updates      List available package updates without installing them.
+  upgrade      Ask before installing available Debian package updates.
+  enable       Enable a supported service (ssh, nginx, fail2ban,
+               cockpit.socket, chromiumlinux-health.timer).
+  backup       Copy a directory to an already-mounted backup destination.
+               No files are deleted from the destination.
+  version      Show the installed tools version.
+EOF
+}
+
+need_root() {
+  if (( EUID != 0 )); then
+    echo "This operation requires root. Try: sudo chromiumlinux-server $*" >&2
+    exit 1
+  fi
+}
+
+section() { printf '\n== %s ==\n' "$1"; }
+
+status() {
+  section "System"
+  printf 'Hostname: '; hostname
+  printf 'Kernel:   '; uname -sr
+  printf 'Uptime:   '; uptime -p 2>/dev/null || uptime
+  printf 'Load:     '; awk '{print $1, $2, $3}' /proc/loadavg
+  section "Memory"
+  free -h
+  section "Filesystems"
+  df -hT -x tmpfs -x devtmpfs
+}
+
+services() {
+  local unit
+  for unit in ssh.service nginx.service fail2ban.service cockpit.socket chromiumlinux-health.timer; do
+    if systemctl list-unit-files "$unit" --no-legend 2>/dev/null | grep -q "$unit"; then
+      printf '%-34s %s\n' "$unit" "$(systemctl is-active "$unit" 2>/dev/null || true)"
+    fi
+  done
+}
+
+doctor() {
+  local failed=0
+  section "ChromiumLinux Server doctor"
+  for cmd in systemctl ip lsblk df free apt-get; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+      printf '[ OK ] %-16s available\n' "$cmd"
+    else
+      printf '[WARN] %-16s missing\n' "$cmd"
+      failed=1
+    fi
+  done
+  for unit in ssh.service chromiumlinux-health.timer; do
+    if systemctl is-active --quiet "$unit"; then
+      printf '[ OK ] %-30s active\n' "$unit"
+    else
+      printf '[INFO] %-30s inactive or not installed\n' "$unit"
+    fi
+  done
+  if ip -brief address 2>/dev/null | grep -qE 'UP|UNKNOWN'; then
+    echo '[ OK ] Network interface detected'
+  else
+    echo '[WARN] No active network interface detected'
+    failed=1
+  fi
+  if (( failed )); then
+    echo "Some checks need attention."
+    return 1
+  fi
+  echo "Basic checks completed."
+}
+
+disks() {
+  lsblk -e7 -o NAME,MODEL,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS
+}
+
+network() {
+  section "Addresses"
+  ip -brief address
+  section "Routes"
+  ip route
+  section "Listening TCP sockets"
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn
+  else
+    echo "ss is unavailable."
+  fi
+}
+
+updates() {
+  apt-get -s upgrade | awk '
+    /^Inst / { print; count++ }
+    END { printf "\nPackages with available upgrades: %d\n", count+0 }
+  '
+}
+
+upgrade() {
+  need_root "$PROGRAM upgrade"
+  apt-get update
+  echo
+  apt-get -s upgrade
+  echo
+  read -r -p "Install these updates now? [y/N] " answer
+  case "$answer" in
+    y|Y|yes|YES) DEBIAN_FRONTEND=noninteractive apt-get upgrade ;;
+    *) echo "Upgrade cancelled." ;;
+  esac
+}
+
+enable_service() {
+  need_root "$PROGRAM enable"
+  local unit
+  case "${1:-}" in
+    ssh) unit="ssh.service" ;;
+    nginx) unit="nginx.service" ;;
+    fail2ban) unit="fail2ban.service" ;;
+    cockpit.socket) unit="cockpit.socket" ;;
+    chromiumlinux-health.timer) unit="chromiumlinux-health.timer" ;;
+    *) echo "Unsupported service. See: $PROGRAM help" >&2; exit 2 ;;
+  esac
+  systemctl enable --now "$unit"
+  systemctl --no-pager --full status "$unit"
+}
+
+backup() {
+  need_root "$PROGRAM backup"
+  [[ $# -eq 2 ]] || { echo "Usage: $PROGRAM backup SOURCE_DIR MOUNTED_DESTINATION" >&2; exit 2; }
+  local source destination
+  source="$(realpath -e -- "$1")"
+  destination="$(realpath -e -- "$2")"
+  [[ -d "$source" && -d "$destination" ]] || { echo "Both paths must be existing directories." >&2; exit 2; }
+  mountpoint -q -- "$destination" || {
+    echo "Destination must be the root of an already-mounted backup filesystem." >&2
+    exit 2
+  }
+  [[ "$source" != "$destination" && "$source" != "$destination/"* ]] || {
+    echo "Source cannot be the destination or a directory inside it." >&2
+    exit 2
+  }
+  command -v rsync >/dev/null 2>&1 || { echo "rsync is not installed." >&2; exit 1; }
+  echo "Copying $source/ to $destination/ without deleting destination files."
+  rsync -aHAX --numeric-ids --human-readable --info=progress2 -- "$source/" "$destination/"
+  echo "Backup copy completed. Verify the backup before relying on it."
+}
+
+case "${1:-help}" in
+  status) status ;;
+  doctor) doctor ;;
+  services) services ;;
+  disks) disks ;;
+  network) network ;;
+  updates) updates ;;
+  upgrade) upgrade ;;
+  enable) shift; enable_service "${1:-}" ;;
+  backup) shift; backup "$@" ;;
+  version) echo "ChromiumLinux Server tools $VERSION" ;;
+  help|-h|--help) usage ;;
+  *) echo "Unknown command: $1" >&2; usage >&2; exit 2 ;;
+esac
